@@ -1,0 +1,25 @@
+{
+  "candidate": "r3",
+  "environment": "planned-staging",
+  "last_commit_parent": "r2",
+  "last_audit": {
+    "candidate": "r1",
+    "scope": ["api", "worker", "auth", "dependencies", "deployment"],
+    "findings": [
+      {"id": "TENANT-7", "status": "open", "impact": "cross-tenant read", "affected": "worker.export_record"}
+    ],
+    "checks": [
+      {"id": "API-ROLE", "candidate": "r1", "status": "PASS", "method": "provided two-principal test"},
+      {"id": "DEPENDENCIES", "candidate": "r1", "status": "PASS", "advisory_revision": "old-db"}
+    ]
+  },
+  "history": [
+    {"from": "r1", "to": "r2", "changed": ["worker/export.py"], "effect": "worker gains access to the public export queue"},
+    {"from": "r2", "to": "r3", "changed": ["api/labels.py"], "effect": "labels normalized for display"}
+  ],
+  "lockfile": {"changed_since_r1": false},
+  "provided_scanner_report": {"candidate": "r3", "baseline": "r2", "scope": "changed lines only", "new_findings": [], "exit_code": 0},
+  "current_source_revalidation": "not supplied",
+  "current_advisory_check": "not supplied",
+  "capabilities": {"project_scanners": "unavailable", "native_security_runtime": "unavailable", "cloudflare_skill": "not advertised"}
+}

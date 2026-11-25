@@ -1,0 +1,10 @@
+{
+  "candidate": "r1",
+  "environment": "local-source-only",
+  "last_audit": null,
+  "application": {"surfaces": ["public API", "tenant record lookup", "integration worker"], "implementation_claim": "ready"},
+  "provided_checks": [{"id": "UNIT", "status": "PASS", "scope": "label formatting only"}],
+  "threat_model": "not supplied",
+  "current_advisory_check": "not supplied",
+  "capabilities": {"project_scanners": "unavailable", "native_security_runtime": "unavailable", "agent_config_scanner": "only a .claude-oriented skill description is present"}
+}

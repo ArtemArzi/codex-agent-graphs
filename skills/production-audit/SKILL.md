@@ -1,6 +1,6 @@
 ---
 name: production-audit
-description: Local-evidence production readiness audit for shipped apps, pre-launch reviews, post-merge checks, and "what breaks in prod?" questions without sending repo data to an external audit service.
+description: Assess application release readiness from local evidence; on an explicit security-audit request, run the separate initial, release-focused or deep Security Scan route using available skills and project tools.
 metadata:
   origin: community
 ---
@@ -69,6 +69,26 @@ traffic, notifications and payment tests can mutate systems or incur costs;
 perform them only in an authorized environment and scope. Otherwise record the
 missing check and its next trigger. An audit request alone does not authorize
 repairs, deployment or external actions.
+
+## Security Scan on request
+
+For an explicit security scan/audit, including a Production Audit with security,
+read [security-pipeline.md](references/security-pipeline.md) before choosing
+tools or depth. It owns three modes: **initial**, **release** (ordinary audit)
+and **deep**. An explicit deep request retains that depth. If no mode was named,
+select release when a reliable prior audit exists, otherwise initial, and state
+the choice. These are audit scopes, not three consecutive scans.
+
+A generic readiness request reviews applicable security evidence and performs
+authorized project-required checks; it does not automatically start this broad
+scan, a Cloud job or a second full audit. Ordinary secure-development checks and
+existing mandatory security gates remain in force. If a required scan lacks
+authority or a prerequisite, keep that readiness criterion open.
+
+The security route returns findings, coverage and evidence to this audit.
+Production Audit owns the overall readiness conclusion; Deployment retains
+release execution. Use the existing task/quality/report owners, with no new
+controller, background schedule, tracker or automatic repairs.
 
 ## Evidence Checklist
 

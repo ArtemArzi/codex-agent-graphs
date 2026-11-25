@@ -56,6 +56,7 @@ Bootstrap определяется отсутствием рабочего ос�
 | Task Delivery | TDD только по запросу или правилам проекта | Действительный RED, минимальный GREEN, затем refactor |
 | Task Delivery | [Простота изменённого кода](../skills/task-delivery/references/code-simplicity.md) перед итоговыми проверками | Собственная дельта без неоправданной сложности; отсутствие полезного упрощения тоже нормальный итог |
 | Task Delivery | Verification Loop и реальные проектные команды | Актуальные исходы tests/types/lint/build и честные gaps; reviewer read-only |
+| Production Audit | По явному запросу: [Security Scan](../skills/production-audit/references/security-pipeline.md), режим initial / release / deep | Проверенная версия, выбранное покрытие, находки и пробелы; общий вывод о готовности остаётся у Production Audit |
 | Deployment | Prepare/release/resume, native runbook/journal | Точный кандидат, применимые source/artifact/environment проверки, разрешённая активация и свежий readback |
 | Deployment → Product Care | Ожидаемый эффект входит в задачу | Вопрос, версия/сценарий, разрешённый источник, trigger/window и известный владелец либо unknown |
 

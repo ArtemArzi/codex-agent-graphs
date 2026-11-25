@@ -84,6 +84,13 @@ target, data flow and environment. A profile adds no authority to run them.
 Use existing project runners; do not copy unpinned remote scripts, add a schedule
 or upload source/customer material merely because a tool appears in a reference.
 
+For an explicitly requested security pass, use the separate
+[Security Scan pipeline](security-pipeline.md): select initial, release or deep,
+bind its evidence to this candidate and return its findings/coverage here.
+A normal readiness review retains existing security requirements without
+automatically starting an expensive scan. Missing required security evidence
+still prevents the relevant readiness conclusion.
+
 Sources for the selection model: [OWASP ASVS](https://asvs.owasp.org/),
 [k6 models](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/),
 [dropped iterations](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/),
