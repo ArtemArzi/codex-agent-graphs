@@ -41,6 +41,7 @@ distribution. An independent community project.
 | Area | Contents | Installation |
 | --- | --- | --- |
 | **[Marketing Cycle](products/marketing-cycle/README.md)** | 5 skills linking marketing decisions and service delivery; Russian market, existing specialist and company owners | `--skills-only --pack marketing-cycle` |
+| **[Video Production](products/video-production/README.md)** | Four skills for planning, repurposing and reviewing video with existing tools | `--skills-only --pack video-production` |
 | **Engineering workflows** | Project Start, Research, Task Delivery, Software Factory, Deployment, Product Care and supporting skills | Default installer; `--skills-only` preserves host settings |
 | **[Business Automation](products/business-automation/README.md)** | 12 skills: customer research preparation, business workflow, hypothesis checks, NMT methods and recent external signals | `--skills-only --pack business-automation` |
 | **[Business Model](products/business-model/README.md)** | Shared business-work entry and 3 skills: model design, delivery economics and process productization; Russian market by default | `--skills-only --pack business-model` |

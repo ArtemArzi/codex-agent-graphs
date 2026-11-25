@@ -597,6 +597,51 @@ class BusinessInstallTests(unittest.TestCase):
             self.assertEqual(2, installer.main(["plan", "--pack", business.PACK_ID]))
             self.assertEqual(2, installer.main(["plan", "--skills-only", "--business-root", str(self.root)]))
 
+    def test_video_pack_installs_exact_members_is_noop_and_refuses_drift(self):
+        names = {"video-work", "social-video-hooks", "explainer-engaging", "video-qa"}
+        pack_dir = self.repo / "products/video-production"
+        pack_dir.mkdir()
+        shutil.copyfile(REPO / "products/video-production/pack.json", pack_dir / "pack.json")
+        for name in names:
+            shutil.copytree(REPO / "skills" / name, self.repo / "skills" / name)
+        (self.repo / "scripts").mkdir()
+        shutil.copyfile(REPO / "scripts/business_pack.py", self.repo / "scripts/business_pack.py")
+        args = ["--skills-only", "--pack", "video-production", "--all",
+                "--wsl-home", str(self.wsl), "--desktop-home", str(self.desktop)]
+
+        def invoke(action, status=0):
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(status, installer.main([action, *args]))
+            return json.loads(output.getvalue())
+
+        before = installer.manifest(self.root)
+        plan = invoke("plan")["data"]["environments"][0]
+        self.assertEqual(names, {row["name"] for row in plan["items"]})
+        self.assertTrue(all(row["status"] == "missing" for row in plan["items"]))
+        self.assertEqual(before, installer.manifest(self.root))
+        invoke("install")
+        self.assertEqual(names, {path.name for path in self.root.iterdir()}
+                         - {self.names[0], "unrelated"})
+        invoke("verify")
+        for name in names:
+            self.assertEqual(installer.manifest(self.repo / "skills" / name),
+                             installer.manifest(self.root / name))
+
+        mtimes = {path: path.stat().st_mtime_ns for path in self.root.rglob("*")}
+        second = invoke("install")["data"]["environments"][0]
+        self.assertIsNone(second["backup"])
+        self.assertEqual(mtimes, {path: path.stat().st_mtime_ns for path in self.root.rglob("*")})
+
+        (self.root / "video-qa/SKILL.md").write_text(
+            "---\nname: video-qa\ndescription: Local edited skill.\n---\nPreserve this edit.\n")
+        drifted = installer.manifest(self.root)
+        with mock.patch.object(installer, "replace_directory") as replace:
+            refusal = invoke("install", 2)
+        self.assertIn("drift", refusal["summary"])
+        replace.assert_not_called()
+        self.assertEqual(drifted, installer.manifest(self.root))
+        self.assertEqual(self.protected, {path: path.read_bytes() for path in self.protected})
+
     def test_actual_repository_manifest_is_valid_and_legacy_scope_is_unchanged(self):
         pack = business.load_pack(REPO)
         self.assertEqual(12, len(pack["managed_skills"]))

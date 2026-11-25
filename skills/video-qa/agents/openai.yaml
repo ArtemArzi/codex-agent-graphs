@@ -1,0 +1,4 @@
+interface:
+  display_name: "Проверка готового ролика"
+  short_description: "Проверка кадра, звука и файла экспорта"
+  default_prompt: "Используй $video-qa для проверки готового MP4."

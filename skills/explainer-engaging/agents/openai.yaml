@@ -1,0 +1,4 @@
+interface:
+  display_name: "Графический ролик"
+  short_description: "Визуальный рассказ через один предмет"
+  default_prompt: "Используй $explainer-engaging для короткой анимации процесса."

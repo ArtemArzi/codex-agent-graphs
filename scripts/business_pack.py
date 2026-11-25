@@ -12,7 +12,7 @@ from typing import Any
 
 
 PACK_ID = "business-automation"
-PACK_IDS = (PACK_ID, "agent-lifecycle", "business-model", "marketing-cycle", "interface-design")
+PACK_IDS = (PACK_ID, "agent-lifecycle", "business-model", "marketing-cycle", "interface-design", "video-production")
 
 
 def load_pack(repo: Path, pack_id: str = PACK_ID) -> dict[str, Any]:
@@ -29,11 +29,16 @@ def load_pack(repo: Path, pack_id: str = PACK_ID) -> dict[str, Any]:
                    for name in names)
             or len(names) != len(set(names)) or pack.get("entrypoint") not in names):
         raise ValueError("Invalid business pack identity, version or managed skill list")
-    if pack_id == "interface-design":
+    if pack_id in {"interface-design", "video-production"}:
+        members = (
+            ("video-work", "social-video-hooks", "explainer-engaging", "video-qa")
+            if pack_id == "video-production"
+            else ("interface-design", "interface-performance")
+        )
         reused = pack.get("reused_capabilities")
         if (pack.get("update_owner") != "canonical-repository-first"
-                or pack.get("entrypoint") != "interface-design"
-                or set(names) != {"interface-design", "interface-performance"}
+                or pack.get("entrypoint") != members[0]
+                or set(names) != set(members)
                 or pack.get("runtime_dependencies") != []
                 or not isinstance(reused, dict) or reused.get("required") is not False
                 or reused.get("automatic_install_or_enable") is not False
@@ -42,7 +47,7 @@ def load_pack(repo: Path, pack_id: str = PACK_ID) -> dict[str, Any]:
                        for name in reused["skills"])
                 or len(reused["skills"]) != len(set(reused["skills"]))
                 or set(names).intersection(reused["skills"])):
-            raise ValueError("Invalid Interface Design pack ownership, members or optional companions")
+            raise ValueError(f"Invalid {pack_id} pack ownership, members or optional companions")
         return pack
     if pack_id == "marketing-cycle":
         reused = pack.get("reused_capabilities")
@@ -377,7 +382,7 @@ def run(action: str, homes: list[tuple[str, Path]], requested: Path | None, *, a
         return result
     if action != "install":
         raise ValueError(f"Unknown business pack action: {action}")
-    if pack_id in ("agent-lifecycle", "business-model", "marketing-cycle", "interface-design") and any(item["status"] == "drift" for item in context["items"]):
+    if pack_id in ("agent-lifecycle", "business-model", "marketing-cycle", "interface-design", "video-production") and any(item["status"] == "drift" for item in context["items"]):
         raise api.InstallError("Shared skill drift must be explicitly reconciled before installation; "
                                "preserve local changes and compare their source/version")
 

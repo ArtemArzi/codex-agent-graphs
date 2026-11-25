@@ -1,0 +1,4 @@
+interface:
+  display_name: "Видеопроизводство"
+  short_description: "Создание, монтаж и проверка роликов"
+  default_prompt: "Используй $video-work, чтобы превратить материал в короткий ролик."

@@ -41,6 +41,7 @@
 | Область | Что внутри | Установка |
 | --- | --- | --- |
 | **[Маркетинг полного цикла](products/marketing-cycle/README.md)** | 5 навыков: ведение, стратегия, кампания, измерение и клиентский цикл; Россия и существующие владельцы компании | `--skills-only --pack marketing-cycle` |
+| **[Видеопроизводство](products/video-production/README.md)** | Четыре скилла для сценария, графики, переделки материала и проверки ролика | `--skills-only --pack video-production` |
 | **Инженерные процессы** | Project Start, Research, Task Delivery, Software Factory, Deployment, Product Care и вспомогательные скиллы | Общий установщик; `--skills-only` сохраняет настройки среды |
 | **[Бизнес и автоматизация](products/business-automation/README.md)** | 12 скиллов: подготовка исследования клиентов, бизнес-процесс, проверка гипотез, методы NMT и свежие внешние сигналы | `--skills-only --pack business-automation` |
 | **[Бизнес-модель](products/business-model/README.md)** | Общий business-work и 3 новых скилла: модель, экономика, процесс → продукт; российский рынок по умолчанию | `--skills-only --pack business-model` |

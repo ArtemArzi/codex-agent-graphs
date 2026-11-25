@@ -334,13 +334,16 @@ def main() -> int:
     model_skills = load_pack(ROOT, "business-model")["managed_skills"]
     marketing_skills = load_pack(ROOT, "marketing-cycle")["managed_skills"]
     interface_skills = load_pack(ROOT, "interface-design")["managed_skills"]
-    for skill in dict.fromkeys((*business_skills, *agent_skills, *model_skills, *marketing_skills, *interface_skills)):
+    video_skills = load_pack(ROOT, "video-production")["managed_skills"]
+    product_skills = (*business_skills, *agent_skills, *model_skills, *marketing_skills,
+                      *interface_skills, *video_skills)
+    for skill in dict.fromkeys(product_skills):
         if not (ROOT / "skills" / skill / "SKILL.md").is_file():
             raise RuntimeError(f"Business pack skill is missing: {skill}")
     skill_validator = find_skill_validator()
     if skill_validator:
         from install import SKILLS, OPTIONAL_EXISTING_SKILLS
-        for skill in dict.fromkeys((*SKILLS, *OPTIONAL_EXISTING_SKILLS, "dev-policies", *business_skills, *agent_skills, *model_skills, *marketing_skills, *interface_skills)):
+        for skill in dict.fromkeys((*SKILLS, *OPTIONAL_EXISTING_SKILLS, "dev-policies", *product_skills)):
             run([sys.executable, str(skill_validator), str(ROOT / "skills" / skill)])
     run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py", "-v"])
     run([sys.executable, "-m", "unittest", "discover", "-s", "skills/deployment/scripts", "-p", "test_*.py", "-v"])

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Сценарий короткого ролика"
+  short_description: "Вступления и раскадровка коротких видео"
+  default_prompt: "Используй $social-video-hooks для двух вступлений к одному ролику."
