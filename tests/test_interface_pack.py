@@ -189,8 +189,10 @@ class InterfaceInstallTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
         result = self.cli("install_claude.py", "plan", "--skill-root", str(self.user / "elsewhere"))
         self.assertEqual(result.returncode, 2)
-        with self.assertRaisesRegex(api.InstallError, "supports interface-design only"):
-            self.run_pack("install", "claude", pack_id="marketing-cycle")
+        marketing = self.run_pack("install", "claude", pack_id="marketing-cycle")
+        self.assertEqual(marketing["provider"], "claude")
+        self.assertTrue((self.claude / "skills/marketing-work/SKILL.md").is_file())
+        self.assertEqual(self.run_pack("verify", "claude", pack_id="marketing-cycle")["status"], "ok")
         self.assert_preserved()
 
     def test_native_engineering_install_and_receipt_survive_pack(self):

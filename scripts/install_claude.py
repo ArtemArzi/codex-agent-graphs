@@ -123,7 +123,7 @@ def main():
     parser.add_argument("--skill", action="append", default=[])
     parser.add_argument("--skill-creator", type=Path)
     parser.add_argument("--adopt", action="append", default=[], help="Explicitly adopt only this inspected existing skill")
-    parser.add_argument("--pack", choices=["interface-design"], help="Install only this ordinary skill pack; preserve engineering ownership and profile")
+    parser.add_argument("--pack", choices=["business-automation", "agent-lifecycle", "business-model", "marketing-cycle", "interface-design", "video-production"], help="Install only this ordinary skill pack; preserve engineering ownership and profile")
     parser.add_argument("--skill-root", type=Path, help="Explicit native discovery root for --pack; default: <claude-home>/skills")
     args = parser.parse_args()
     if args.pack and (args.skill or args.skill_creator or args.adopt):

@@ -409,6 +409,11 @@ cannot be combined with engineering `--skill`, `--skill-creator` or `--adopt`.
 Drift requires explicit reconciliation; this route has no force overwrite.
 Codex skill copies are not treated as Claude duplicates. A duplicate name in the
 selected host's known native roots stops the operation before writes.
+The same `install_claude.py plan|install|verify --pack ID` route accepts every
+shared pack: business-automation, agent-lifecycle, business-model,
+marketing-cycle, interface-design and video-production. Pack skills are copied
+verbatim without the native adapter header, so Codex wording such as `$skill`
+or `request_user_input` maps to `/skill` and an ordinary chat question.
 
 The cag plugin also discovers the pack. Choose plugin or native delivery, since
 the native installer does not automatically inventory all enabled plugin caches.

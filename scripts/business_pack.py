@@ -296,8 +296,6 @@ def inspect_duplicates(context: dict[str, Any], names: list[str], api: Any) -> N
 
 def prepare(homes: list[tuple[str, Path]], requested: Path | None, api: Any,
             *, pack_id: str = PACK_ID, provider: str = "codex") -> dict[str, Any]:
-    if provider == "claude" and pack_id != "interface-design":
-        raise api.InstallError("Claude skills-only pack selection supports interface-design only")
     pack = load_pack(api.REPO_ROOT, pack_id)
     context = resolve(homes, requested, api, provider=provider)
     context["pack"] = pack
