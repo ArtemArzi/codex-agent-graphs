@@ -2,7 +2,7 @@
 name: agent-project-design
 description: Design or adopt a customer-facing or internal AI agent from a concrete process, defining its behavior, authority, state, tools and outcome checks. Routes the agent lifecycle; ordinary software tasks or isolated prompt wording do not require the full route.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Agent project design
@@ -29,6 +29,8 @@ Use [agent-contract.md](references/agent-contract.md) for a new or materially
 changed capability. Record the applicable decisions in existing owners; a small
 task can use one compact section. Separate required behavior, implementation
 proposal, observation and unknown. Do not invent policies, budgets or authority.
+
+Use [model judgment and deterministic checks](references/agent-contract.md#model-judgment-and-deterministic-checks) when assigning decisions or diagnosing a failed case.
 
 Use [harness-and-tools.md](references/harness-and-tools.md) when choosing the
 model loop, context assembly, tools, runtime or integrations. Check current

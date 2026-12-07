@@ -1,10 +1,10 @@
 {
   "files": {
-    "products/agent-lifecycle/README.md": "8091da5294dca12f6d92f6d525e214ce238cbe93d05d02d412af96b9cc1fac31",
+    "products/agent-lifecycle/README.md": "afd33abaa2b66d05e80e49613089ec6e9267028654acc9775fc3c307b55e46aa",
     "products/agent-lifecycle/SOURCES.md": "6d6e20b3b47f3bb42692d157378b916397872d2e727c930d60e31c8b38418fd2",
     "products/agent-lifecycle/THIRD_PARTY.md": "b76c814157cd6da17fff28fee74c5be52c169705fb02afb51db00776cae9604c",
     "products/agent-lifecycle/VALIDATION.md": "2adca93c7392b04f85aa240abd0c2c9883e2c2875313f0ca369f5583f345d045",
-    "products/agent-lifecycle/pack.json": "bdbfbedfdf7b714de86de5ff5b776b7c785ca1582c169da65a806a471407725e",
+    "products/agent-lifecycle/pack.json": "0573db54427819b6d44390e20f6810ae06a0ad9211c0f985acfd7288aad555a6",
     "products/agent-lifecycle/validation/SCENARIOS.md": "14c5d44ebbc01d8730b3d3c8864a7b2496b332321c204eeeb6ec00e5b30625c9",
     "scripts/check_agent_pack.py": "fd9c340b4a344e316b7283a27902aaffcfc299728003a28f7b5350daabdbba57",
     "skills/agent-commercial-delivery/SKILL.md": "3d4c9db35f2dbf955c273fe60af7619d2eae27409587eb7b18a65773dc0381c9",
@@ -20,12 +20,12 @@
     "skills/agent-outcome-e2e/references/case-contract.md": "21c0a3f6cf09020329822ff94d6de1e2a1aacad35c33da36b871611b4415c4dd",
     "skills/agent-outcome-e2e/references/effects-and-faults.md": "7cb560ec2c0e01c0d0e574e29293ca465d9982fdb45d63e1f97b9c1756409d42",
     "skills/agent-outcome-e2e/references/results-and-sources.md": "79746b36f567860d5ed38416ae3a88e36205c718979e072e0cd8c71b5936a044",
-    "skills/agent-project-design/SKILL.md": "72deeeeea545b2089bd1ee88939d286c90f1677c6bc5fcdf6c47fa060023c797",
+    "skills/agent-project-design/SKILL.md": "c9ba45dcee71ec123cf8acb58a49323b612a625b1ba6621731281268a1f6020a",
     "skills/agent-project-design/agents/openai.yaml": "efc488070e51d089f8ba1dad051d0934c3b7179e2ef213785ceef6a562d3a712",
-    "skills/agent-project-design/references/agent-contract.md": "a6162e3fba6c46142194a55d3d8d88d26e41206e8cfb7ef6ba8a4132330d3a75",
+    "skills/agent-project-design/references/agent-contract.md": "f7a4f37d13c102207e6ef4dff06911554789e98752ce4f1e1bf6d8783b5852ce",
     "skills/agent-project-design/references/harness-and-tools.md": "cb0cdf4a3dca88a02ef4c72fafaeecc55cde67d81f2188f4987b9b85c1f59475",
     "tests/test_agent_pack.py": "e50537e427c9f958d6151c2ba72f7fee3e595e382860be0d7b523a4b0ba5c48c"
   },
-  "pack_version": "0.1.2",
+  "pack_version": "0.1.3",
   "schema_version": 1
 }

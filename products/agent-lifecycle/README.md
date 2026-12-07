@@ -1,6 +1,6 @@
 # Agent Lifecycle Pack
 
-Версия **0.1.2**. Вход: [`$agent-project-design`](../../skills/agent-project-design/SKILL.md).
+Версия **0.1.3**. Вход: [`$agent-project-design`](../../skills/agent-project-design/SKILL.md).
 Пак для создания, проверки и передачи AI-агентов: RAG, продажи/CRM,
 администраторы, поддержка, исследование, разработка и фоновые задачи.
 
