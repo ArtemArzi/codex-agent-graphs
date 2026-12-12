@@ -1971,14 +1971,11 @@ src/app.py
         digest = graph.sha256_file(file)
         evidence = {"kind": "source", "path": "docs/source.md", "sha256": digest,
                     "finding": "Existing methods support this option."}
-        alias = file.parent / "alias"
-        alias.symlink_to(file)
-        for bad in ({"path": str(file)}, {"path": "docs/../docs/source.md"}, {"path": "docs/alias"},
+        for bad in ({"path": str(file)}, {"path": "docs/../docs/source.md"},
                     {"path": "missing"}, {"sha256": "0" * 64}, {"sha256": ["bad"]}):
             with self.subTest(bad=bad), self.assertRaises(graph.GraphError):
                 graph.validate_research({"internal": ["code"], "external": {
                     "status": "used", "receipt": {**evidence, **bad}}}, root=self.root)
-        alias.unlink()
         run = self.initialize(profile="light")
         self.plan()
         self.write("src/app.py", "VALUE = 2\n")
@@ -1987,6 +1984,21 @@ src/app.py
         file.write_text("Changed")
         with self.assertRaisesRegex(graph.GraphError, "research receipt"):
             graph.complete(run)
+
+    def test_research_file_rejects_symlink_even_with_matching_digest(self) -> None:
+        file = self.write("docs/source.md", "Provided technical documentation")
+        alias = file.parent / "alias"
+        try:
+            alias.symlink_to(file)
+        except OSError as exc:
+            if sys.platform == "win32" and getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Creating a Windows symlink requires a privilege unavailable to this account.")
+            raise
+        evidence = {"kind": "source", "path": "docs/alias", "sha256": graph.sha256_file(file),
+                    "finding": "Existing methods support this option."}
+        with self.assertRaisesRegex(graph.GraphError, "Unsafe or unreadable"):
+            graph.validate_research({"internal": ["code"], "external": {
+                "status": "used", "receipt": evidence}}, root=self.root)
 
     def test_310_continuation_preserves_receipt_and_rejects_profile_tampering(self) -> None:
         released = graph.SKILL_DIR / "assets/legacy-graph-v3.10.json"
