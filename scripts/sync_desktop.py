@@ -164,7 +164,11 @@ def build_desktop_config(source_bytes: bytes, target_bytes: bytes) -> bytes:
     if managed:
         # Markers precede headers and belong to the registration block, not the
         # preceding table span. Validate them, then regenerate the owned block.
-        installer.config_with_block(source_text)
+        # Normalize a released registration and its managed defaults together.
+        source_text = installer.config_with_block(source_text)
+        normalized = tomllib.loads(source_text)
+        source["agents"] = normalized["agents"]
+        source["features"] = normalized["features"]
         installer.config_with_block(target_text)
         source_text = without_registration_markers(source_text)
         target_text = without_registration_markers(target_text)
@@ -247,7 +251,16 @@ def directory_manifest(path: Path) -> dict[str, str]:
 
 
 def snapshot_hashes(target: Path) -> dict[str, Any]:
+    # These files stay in place, but determine whether the planned snapshot is valid.
+    retained = {}
+    for path in (target / installer.routing.POLICY_TARGET, target / installer.ROUTING_BASELINE,
+                 *target.glob("*.config.toml")):
+        if path.is_symlink():
+            raise SyncError(f"Unsafe retained routing file: {path}")
+        if path.exists():
+            retained[path.name] = sha256_file(path)
     return {
+        "retained": retained,
         "config.toml": sha256_file(target / "config.toml"),
         "AGENTS.md": sha256_file(target / "AGENTS.md"),
         "agents": directory_manifest(target / "agents"),
@@ -284,9 +297,11 @@ def deploy_snapshot(
     label: str,
     expected_current: dict[str, Any] | None = None,
     expected_source: tuple[Path, dict[str, Any]] | None = None,
+    restore_source: Path | None = None,
 ) -> tuple[Path, Path]:
     validate_agent_directory(new_agents)
     parse_toml_bytes(config_bytes, "deployment config")
+    restore_base = snapshot_hashes(restore_source) if restore_source is not None else None
 
     if expected_current is None:
         expected_current = snapshot_hashes(target)
@@ -304,8 +319,24 @@ def deploy_snapshot(
     shutil.copymode(target / "config.toml", stage_config)
     shutil.copymode(target / "AGENTS.md", stage_agents_md)
 
-    parse_toml_path(stage_config)
-    validate_agent_directory(stage_agents)
+    try:
+        parse_toml_path(stage_config)
+        validate_agent_directory(stage_agents)
+        if restore_source is not None:
+            # A Desktop backup omits the separate routing policy and baseline.
+            # Check the exact staged restore against the policy that will remain.
+            for name in (installer.routing.POLICY_TARGET, installer.ROUTING_BASELINE):
+                current = target / name
+                if current.is_symlink():
+                    raise SyncError(f"Unsafe routing file: {current}")
+                if current.exists():
+                    shutil.copyfile(current, stage_root / name)
+            if has_routing(stage_root):
+                validate_retained_profiles(target)
+            planned_state(restore_source, stage_root)
+    except BaseException:
+        shutil.rmtree(stage_root, ignore_errors=True)
+        raise
     if expected_source and (snapshot_hashes(expected_source[0]) != expected_source[1]
                             or directory_manifest(stage_agents) != expected_source[1]["agents"]):
         shutil.rmtree(stage_root, ignore_errors=True)
@@ -321,6 +352,16 @@ def deploy_snapshot(
     if expected_source and snapshot_hashes(expected_source[0]) != expected_source[1]:
         shutil.rmtree(stage_root, ignore_errors=True)
         raise SyncError("WSL profile changed during backup; no files were deployed")
+
+    if restore_source is not None:
+        try:
+            if snapshot_hashes(restore_source) != restore_base:
+                raise SyncError("Source profile changed during restore planning")
+            if has_routing(stage_root):
+                validate_retained_profiles(target)
+        except BaseException:
+            shutil.rmtree(stage_root, ignore_errors=True)
+            raise
 
     suffix = f"{timestamp()}-{uuid.uuid4().hex[:8]}"
     old_agents = target / f"agents.before-{label}-{suffix}"
@@ -346,6 +387,21 @@ def deploy_snapshot(
     return backup, old_agents
 
 
+def has_routing(home: Path) -> bool:
+    return ((home / installer.routing.POLICY_TARGET).exists()
+            or (home / installer.ROUTING_BASELINE).exists()
+            or installer.routing.POLICY_START in (home / "AGENTS.md").read_text(encoding="utf-8")
+            or any(line.strip() in (installer.BLOCK_START, installer.LEGACY_BLOCK_START)
+                   for _, line in routing._structural_lines((home / "config.toml").read_text(encoding="utf-8"))))
+
+
+def validate_retained_profiles(home: Path) -> None:
+    try:
+        installer.validate_routing_environment(home, routing_only=True)
+    except (installer.InstallError, OSError, ValueError) as error:
+        raise SyncError(f"Retained routing conflict: {error}") from error
+
+
 def planned_state(source: Path, target: Path) -> tuple[bytes, bytes, Path]:
     source_config = source / "config.toml"
     target_config = target / "config.toml"
@@ -366,6 +422,16 @@ def planned_state(source: Path, target: Path) -> tuple[bytes, bytes, Path]:
             raise SyncError(f"Required path does not exist: {required}")
 
     validate_agent_directory(source_agents)
+    # Full sync copies role files verbatim. It cannot migrate policy or roles
+    # by normalizing only config.toml, even when --verify sees matching bytes.
+    managed = has_routing(source)
+    if managed != has_routing(target):
+        raise SyncError("Cannot sync mixed managed and unmanaged homes. Review a full installation "
+                        "plan for the unmanaged home before enabling managed sync.")
+    if managed:
+        for home in (source, target):
+            if installer.verify_routing_environment(home)["status"] != "ok":
+                raise SyncError(f"Reconcile managed roles with install.py plan --routing-only before sync: {home}")
     config_bytes = build_desktop_config(
         source_config.read_bytes(), target_config.read_bytes()
     )
@@ -464,12 +530,13 @@ def run_restore(source: Path, target: Path, backup: Path) -> None:
         backup / "agents",
         label="pre-restore",
         expected_current=target_snapshot,
+        restore_source=source,
     )
+    run_check(source, target)
     print("status=restored")
     print(f"restored_from={backup}")
     print(f"pre_restore_backup={pre_restore}")
     print(f"replaced_agents_archive={old_agents}")
-    run_check(source, target)
 
 
 def build_parser() -> argparse.ArgumentParser:

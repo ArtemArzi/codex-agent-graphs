@@ -98,15 +98,11 @@ class RoutingTests(unittest.TestCase):
     def test_all_roles_resolve_from_one_policy_and_keep_permissions(self):
         policy = routing.load_policy()
         self.assertEqual(20, len(policy["roles"]))
-        acceptors = {"task_plan_reviewer", "task_result_reviewer", "research_verifier",
-                     "project_docs_verifier", "improvement_verifier"}
         for role, description in installer.role_descriptions().items():
             with self.subTest(role=role):
                 rendered = tomllib.loads(routing.render_agent(role, description))
                 template = tomllib.loads(routing.role_template(role).read_text())
-                expected = ("gpt-6.2-astra", "xhigh") if role == "deep_reviewer" else (
-                    "gpt-6.2-sol", "high" if role in acceptors | {"worker", "task_worker",
-                        "research_synthesizer", "task_risk_reviewer"} else "medium")
+                expected = ("gpt-6.3-astra", "xhigh" if role == "deep_reviewer" else "medium")
                 self.assertEqual(expected, (rendered["model"], rendered["model_reasoning_effort"]))
                 for key, value in template.items():
                     self.assertEqual(value, rendered[key])

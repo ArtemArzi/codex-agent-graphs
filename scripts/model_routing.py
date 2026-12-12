@@ -31,6 +31,10 @@ def load_policy(path: Path | None = None) -> dict[str, Any]:
             raise ValueError(f"Invalid routing class: {kind}")
         if data[kind]["effort"] not in (ROOT_EFFORTS if kind == "root" else ROLE_EFFORTS):
             raise ValueError(f"Invalid reasoning effort for routing class: {kind}")
+    supported = data.get("manual_root_models")
+    if (not isinstance(supported, list) or not all(isinstance(v, str) and v for v in supported)
+            or len(supported) != len(set(supported)) or data["root"]["model"] not in supported):
+        raise ValueError("Invalid manual root model choices")
     if "spawn_hint" in data and (not isinstance(data["spawn_hint"], str) or not data["spawn_hint"].strip()):
         raise ValueError("Expected a nonempty subagent usage hint")
     roles = data.get("roles", {})
@@ -59,9 +63,12 @@ def load_policy(path: Path | None = None) -> dict[str, Any]:
     if deep := data.get("deep_review_role"):
         if roles.get(deep, {}).get("class") != "acceptance":
             raise ValueError("deep_review_role must name an acceptance role")
-        astra = [r for r in roles if role_route(r, data)["model"].endswith("-astra")]
-        if astra != [deep]:
-            raise ValueError("Only the declared deep reviewer may use Astra")
+        if not role_route(deep, data)["model"].endswith("-astra"):
+            raise ValueError("The declared deep reviewer must use Astra")
+        if any("model" in spec or "effort" in spec for name, spec in roles.items() if name != deep):
+            raise ValueError("Ordinary roles must inherit their routing class")
+        if data["auxiliary"] != data["acceptance"]:
+            raise ValueError("Ordinary roles must share the configured route")
     for role, retirement in data.get("retired_roles", {}).items():
         if role in roles or not re.fullmatch(r"[a-z][a-z0-9_]*", role):
             raise ValueError(f"Invalid retired role: {role}")
@@ -276,7 +283,7 @@ def root_settings(settings: dict[str, Any], policy: dict[str, Any] | None = None
     data = policy or load_policy()
     model = settings.get("model")
     model = LEGACY_ROOT_MODELS.get(model, model)
-    current_models = {data["root"]["model"], role_route(data["deep_review_role"], data)["model"]}
+    current_models = data["manual_root_models"]
     effort = data["root"]["effort"]
     if model in current_models:
         selected = settings.get("model_reasoning_effort")

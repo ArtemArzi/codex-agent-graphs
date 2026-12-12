@@ -261,9 +261,11 @@ does not clean existing workspaces or old backups.
 
 ## Optional routing and full Desktop synchronization
 
-The routing-only update migrates released Sol 6.1 and Astra 6 role files to
-GPT-6.2. Managed roles use their configured effort, including XHigh for the
-deep reviewer. Each home keeps its manual root effort. It leaves the separate
+The routing-only update assigns Astra 6.3 Medium to the 19 ordinary roles and
+Astra 6.3 Extra High to the deep reviewer. A released Sol-era deep-review
+description is migrated with its registration. Keep each home's manual root
+choice and effort separately. To compare usage, start a fresh chat after the
+update and check the reported model and effort on actual child tasks. It leaves the separate
 OpenRouter far-glm profile in place when all its roles use private profile files.
 Review and verify each home with these commands.
 
@@ -276,6 +278,14 @@ python3 scripts/install.py verify --routing-only --desktop
 ```
 
 After a successful verified installation the installer records the applied routing policy checksum in `model-routing.applied.sha256` within that Codex home. A later role-only tuning can match that local baseline. Older supported policies use the release hashes in `policies/routing-preimages.json`. Unknown edits or custom role registrations still stop the affected operation. Equivalent Desktop registrations can be read back even after the app rewrites TOML without managed comments.
+
+Full Desktop sync copies the installed roles. If a managed home still has an
+older or mixed set, review the routing-only plan and reconcile that home
+before full sync. For a new unmanaged home, first review the full install plan
+for that home. Full sync requires both sides to use the same management mode.
+Check and verify use the same guard. Desktop restore checks staged roles,
+guidance and configuration against the retained policy before replacing files.
+Use the matching routing backup for a policy rollback.
 
 For the separately intended portable WSL/Desktop configuration snapshot:
 

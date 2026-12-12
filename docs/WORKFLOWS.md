@@ -157,17 +157,19 @@ than installed as competing pipelines. See the
 [policies/model-routing.toml](../policies/model-routing.toml) is the canonical
 source for role models, reasoning levels and compatible profiles. Full setup
 projects it into role files and managed host guidance. The configured root
-default is Sol 6.2/Max; each home keeps its selected GPT-6.2 root variant and effort.
+fallback for a missing or unknown model is Sol 6.2 at Max. Each home keeps
+its manual Sol 6.2, Astra 6.2 or Astra 6.3 selection and supported reasoning
+effort independently of the reviewer. A role change cannot select the root.
 
-Ordinary auxiliaries and bounded reviews use Sol 6.2/Medium. Implementation
-workers, synthesis and focused risk review use their configured High roles.
+All 19 ordinary roles use Astra 6.3 at Medium, including independent reviewers,
+implementation workers and synthesis. The role classes still define separate duties.
 Complex engineering or concrete material risk needs a fresh whole-plan
-acceptor and a different whole-result acceptor at Sol 6.2/High. Trivial work
+acceptor and a different whole-result acceptor. Trivial work
 stays with the root; simple engineering gets one auxiliary result review;
 ordinary non-engineering reviews stay auxiliary. The host threshold overrides
 blanket workflow defaults.
 
-`deep_reviewer` is the sole Astra 6.2 role, reserved for exceptionally complex
+`deep_reviewer` uses Astra 6.3 at Extra High, reserved for exceptionally complex
 outcomes, unresolved material uncertainty or explicit deep review. Stage
 switches and routine corrections reuse valid review at the same outcome scope.
 Role files define behavior; actual sandbox/tool settings determine enforcement.

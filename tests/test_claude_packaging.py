@@ -69,14 +69,14 @@ class ClaudePackagingTests(unittest.TestCase):
 
     def test_routed_roles_preserve_claude_model_and_effort(self) -> None:
         expected = {
-            "task_worker": ("high", "sonnet", "xhigh"),
-            "task_plan_reviewer": ("high", "opus", "high"),
-            "task_result_reviewer": ("high", "opus", "max"),
+            "task_worker": ("medium", "sonnet", "xhigh"),
+            "task_plan_reviewer": ("medium", "opus", "high"),
+            "task_result_reviewer": ("medium", "opus", "max"),
         }
         roles = sync.canonical_roles()
         for role, (codex_effort, model, effort) in expected.items():
             with self.subTest(role=role):
-                self.assertEqual(roles[role]["model"], "gpt-6.2-sol")
+                self.assertEqual(roles[role]["model"], "gpt-6.3-astra")
                 self.assertEqual(roles[role]["model_reasoning_effort"], codex_effort)
                 fields = frontmatter_fields(self.rendered[sync.claude_name(role)])
                 self.assertEqual((fields["model"], fields["effort"]), (model, effort))

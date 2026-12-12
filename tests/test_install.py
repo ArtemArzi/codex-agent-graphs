@@ -315,7 +315,7 @@ class InstallerTests(unittest.TestCase):
                     installer.install_environment(self.home)
                 self.assertFalse((self.home / "skills").exists())
 
-    def test_install_applies_sol62_routing_and_preserves_unrelated_config(self) -> None:
+    def test_install_applies_astra63_routing_and_preserves_unrelated_config(self) -> None:
         original = "[agents]\nmax_threads = 6\nmax_depth = 1\n\n[history]\npersistence = 'save-all'\n"
         (self.home / "config.toml").write_text(original, encoding="utf-8")
         installer.install_environment(self.home)
@@ -324,9 +324,9 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(updated["agents"]["max_threads"], 6)
         self.assertEqual(updated["agents"]["max_depth"], 1)
         self.assertEqual(updated["history"], {"persistence": "save-all"})
-        for role, effort in (("task_worker", "high"), ("task_plan_reviewer", "high"), ("task_result_reviewer", "high")):
+        for role in ("task_worker", "task_plan_reviewer", "task_result_reviewer"):
             spec = installer.tomllib.loads((self.home / "agents" / f"{role}.toml").read_text(encoding="utf-8"))
-            self.assertEqual(("gpt-6.2-sol", effort), (spec["model"], spec["model_reasoning_effort"]))
+            self.assertEqual(("gpt-6.3-astra", "medium"), (spec["model"], spec["model_reasoning_effort"]))
 
     def test_embedded_discovery_policy_marker_is_rejected(self) -> None:
         (self.home / "AGENTS.md").write_text(
@@ -521,7 +521,7 @@ class InstallerTests(unittest.TestCase):
 
     def _legacy_routing_fixture(self) -> None:
         installer.install_environment(self.home)
-        old, new = "gpt-5.6-sol", "gpt-6.2-sol"
+        old, new = "gpt-5.6-sol", "gpt-6.3-astra"
         policy = self.home / "model-routing.toml"
         policy.write_text(policy.read_text().replace(
             f'model = "{new}"\neffort = "medium"',
@@ -538,7 +538,7 @@ class InstallerTests(unittest.TestCase):
         agents_file.write_text(agents_file.read_text().replace(
             installer.routing.render_policy(), installer.routing.render_policy(prior_policy), 1))
         config = self.home / "config.toml"
-        old_config = config.read_text().replace(new, old)
+        old_config = config.read_text().replace(f'default_subagent_model = "{new}"', f'default_subagent_model = "{old}"')
         config.write_text(installer.routing.rewrite_fields(
             old_config, (), {"model": new, "model_reasoning_effort": "high"}
         ))
@@ -560,13 +560,13 @@ class InstallerTests(unittest.TestCase):
             (after_config["model"], after_config["model_reasoning_effort"]),
             (before_config["model"], before_config["model_reasoning_effort"])
         )
-        self.assertEqual(after_config["agents"]["default_subagent_model"], "gpt-6.2-sol")
+        self.assertEqual(after_config["agents"]["default_subagent_model"], "gpt-6.3-astra")
         self.assertEqual(after_config["agents"]["default_subagent_reasoning_effort"], "medium")
         self.assertEqual(skill.read_bytes(), before_skill)
         self.assertEqual(manual.read_bytes(), before_manual)
         for role, spec in installer.routing.load_policy()["roles"].items():
             actual = installer.tomllib.loads((self.home / "agents" / f"{role}.toml").read_text())
-            expected = "gpt-6.2-astra" if role == "deep_reviewer" else "gpt-6.2-sol"
+            expected = "gpt-6.3-astra"
             self.assertEqual(actual["model"], expected)
         self.assertEqual(installer.verify_environment(self.home)["status"], "failed")
         second = installer.install_routing_environment(self.home)
@@ -597,8 +597,8 @@ class InstallerTests(unittest.TestCase):
         installer.install_environment(self.home)
         before = (self.home / "model-routing.toml").read_text()
         old_config = (self.home / "config.toml").read_bytes()
-        updated = before.replace('model = "gpt-6.2-astra"\neffort = "xhigh"',
-                                 'model = "gpt-6.2-astra"\neffort = "high"', 1)
+        updated = before.replace('model = "gpt-6.3-astra"\neffort = "xhigh"',
+                                 'model = "gpt-6.3-astra"\neffort = "high"', 1)
         self.assertNotEqual(before, updated)
         roles_before = {file.name: file.read_bytes() for file in (self.home / "agents").glob("*.toml")}
         with tempfile.TemporaryDirectory() as directory:
@@ -627,7 +627,7 @@ class InstallerTests(unittest.TestCase):
     def test_routing_only_rejects_unrelated_policy_change(self) -> None:
         self._legacy_routing_fixture()
         policy = self.home / "model-routing.toml"
-        prior = policy.read_text().replace('effort = "high"', 'effort = "xhigh"', 1)
+        prior = policy.read_text().replace('effort = "xhigh"', 'effort = "high"', 1)
         policy.write_text(prior)
         with self.assertRaisesRegex(installer.InstallError, "unrelated drift"):
             installer.install_routing_environment(self.home)

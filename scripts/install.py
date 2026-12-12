@@ -200,11 +200,31 @@ def exact_unmarked_managed_block() -> str:
     return body.removesuffix(f"\n{BLOCK_END}\n").strip()
 
 
+LEGACY_DEEP_DESCRIPTION = 'Rare Astra deep reviewer for exceptionally complex whole outcomes, unresolved material uncertainty or explicit deep review requests; ordinary review uses Sol roles.'
+
+
+def migrate_deep_description(text: str) -> str:
+    """Only adopt the released description on a canonical native registration."""
+    entry = tomllib.loads(text).get("agents", {}).get("deep_reviewer")
+    if entry is None:
+        return text
+    if not isinstance(entry, dict) or entry.get("config_file") not in (
+            "./agents/deep_reviewer.toml", "agents/deep_reviewer.toml"):
+        raise InstallError("Unmanaged deep reviewer registration")
+    description = role_descriptions()["deep_reviewer"]
+    if entry.get("description") == LEGACY_DEEP_DESCRIPTION:
+        return routing.rewrite_fields(text, ("agents", "deep_reviewer"), {"description": description})
+    if entry.get("description") not in (None, description):
+        raise InstallError("Unmanaged deep reviewer description")
+    return text
+
+
 def config_with_block(original: str) -> str:
     try:
         parsed = tomllib.loads(original)
     except tomllib.TOMLDecodeError as exc:
         raise InstallError(f"Invalid original config TOML: {exc}") from exc
+    original = migrate_deep_description(original)
     extras = {role: {"nickname_candidates": spec["nickname_candidates"]}
               for role, spec in parsed.get("agents", {}).items()
               if role in AGENT_ROLES and isinstance(spec, dict) and "nickname_candidates" in spec}
@@ -788,7 +808,15 @@ def routing_only_candidates(
             raise InstallError(f"Missing or unsafe installed role: {target}")
         rendered = routing.render_agent(role, description)
         previous = routing.render_agent(role, description, installed)
-        if read_installed(relative) not in (previous, rendered):
+        original_role = read_installed(relative)
+        # Model and effort must match the installed policy exactly, even for old releases.
+        released_deep = False
+        if role == "deep_reviewer" and original_role not in (previous, rendered):
+            prefix = previous.removesuffix(routing.role_template(role).read_text(encoding="utf-8"))
+            released_deep = (original_role.startswith(prefix) and
+                             hashlib.sha256(original_role[len(prefix):].encode()).hexdigest()
+                             == known.get("deep_reviewer_template_sha256"))
+        if original_role not in (previous, rendered) and not released_deep:
             raise InstallError(f"Installed role has unrelated drift: {target}")
         candidates[relative] = rendered
     candidates[Path(routing.POLICY_TARGET)] = routing.POLICY_PATH.read_text(encoding="utf-8")
@@ -820,7 +848,8 @@ def routing_only_candidates(
         parsed = tomllib.loads(original_config)
     except tomllib.TOMLDecodeError as exc:
         raise InstallError(f"Invalid installed config.toml: {config_file}") from exc
-    agents = parsed.get("agents", {})
+    updated_config = migrate_deep_description(original_config)
+    agents = tomllib.loads(updated_config).get("agents", {})
     for role, description in descriptions.items():
         entry = agents.get(role)
         if (not isinstance(entry, dict)
@@ -837,7 +866,6 @@ def routing_only_candidates(
     old_hint = routing.usage_hint(installed)
     if hint not in (old_hint, new_hint):
         raise InstallError("Existing subagent usage hint has unrelated drift")
-    updated_config = original_config
     if agents["default_subagent_model"] != current_model:
         updated_config = routing.rewrite_fields(
             updated_config, ("agents",), {"default_subagent_model": current_model}
@@ -882,11 +910,21 @@ def verify_routing_environment(codex_home: Path) -> dict[str, Any]:
     return result
 
 
-def install_routing_environment(codex_home: Path) -> dict[str, Any]:
+def install_routing_environment(codex_home: Path, *, selected_root: tuple[str, str] | None = None) -> dict[str, Any]:
     codex_home = codex_home.expanduser().resolve()
     previous_baseline = routing_baseline(codex_home)
     preimages: dict[Path, str] = {}
     candidates = routing_only_candidates(codex_home, preimages=preimages)
+    if selected_root is not None:
+        model, effort = selected_root
+        if model not in routing.load_policy()["manual_root_models"] or effort not in routing.ROOT_EFFORTS:
+            raise InstallError("Unsupported explicit root selection")
+        path = Path("config.toml")
+        current = tomllib.loads(candidates[path])
+        changes = {k: v for k, v in (("model", model), ("model_reasoning_effort", effort))
+                   if current.get(k) != v}
+        if changes:
+            candidates[path] = routing.rewrite_fields(candidates[path], (), changes)
     if set(preimages) != set(candidates):
         raise InstallError("Routing preimage capture is incomplete")
     backup = backup_root(codex_home)

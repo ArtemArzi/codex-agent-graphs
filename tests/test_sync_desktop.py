@@ -107,7 +107,7 @@ class DesktopSyncTests(unittest.TestCase):
 
     def test_astra_root_and_effort_survive_install_and_managed_sync(self):
         source = installer.config_with_block(config("max"))
-        for selected in ("gpt-6-astra", "gpt-6.2-astra"):
+        for selected in ("gpt-6-astra", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6.2-sol"):
             with self.subTest(selected=selected):
                 target = config("xhigh", "desktop").replace(
                     'model = "gpt-6.2-sol"', f'model = "{selected}"', 1)
@@ -115,9 +115,9 @@ class DesktopSyncTests(unittest.TestCase):
                 result = sync.build_desktop_config(source.encode(), target.encode())
                 self.assertEqual(result, sync.build_desktop_config(source.encode(), result))
                 settings = tomllib.loads(result.decode())
-                self.assertEqual(("gpt-6.2-astra", "xhigh"),
+                self.assertEqual((sync.routing.LEGACY_ROOT_MODELS.get(selected, selected), "xhigh"),
                                  (settings["model"], settings["model_reasoning_effort"]))
-                self.assertEqual("gpt-6.2-sol", settings["agents"]["default_subagent_model"])
+                self.assertEqual("gpt-6.3-astra", settings["agents"]["default_subagent_model"])
 
     def test_desktop_reserialization_preserves_equivalent_roles_and_rejects_conflicts(self):
         source = installer.config_with_block(config("high"))
