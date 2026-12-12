@@ -1,0 +1,61 @@
+{
+  "nmt-product-requirements": [
+    "Turn a chosen segment + Core Jobs into a build-ready PRD (full functionality",
+    "+ edge cases) using Ivan Zamesin's AJTBD / Next Move Theory methodology. Consumes",
+    "upstream work \u2014 segments from $nmt-market-research, value from $nmt-craft-value-",
+    "proposition \u2014 and never re-derives them; with no research it routes you upstream",
+    "first, or takes a manually described segment+value for a fast run. First runs a",
+    "\"challenge the build\" gate that looks for a more effective way to hit the same goal.",
+    "Output \u2014 one PRD mapping Core Job to Big Job to value mechanic to success criteria",
+    "to Aha Moment on the Critical Chain of Jobs, plus edge cases. Use when the user",
+    "says \"write the PRD / product requirements\" or wants to turn a segment+value or",
+    "feature idea into a build spec. Two modes \u2014 Quick (default) and Deep. Defaults to",
+    "English."
+  ],
+  "nmt-analyze-interviews": [
+    "Extract the AJTBD structure from customer-interview files you already",
+    "have \u2014 segments by Core Jobs, personas, the Consideration Set, existing Solutions",
+    "and Problems, and value hypotheses \u2014 using Ivan Zamesin's Next Move Theory / Advanced",
+    "Jobs To Be Done methodology. Input \u2014 one or many files (transcripts, notes, sales",
+    "or support calls, survey open-ends), AJTBD or not. It reads each interview in its",
+    "own context so it never overflows, scores each extraction's confidence, clusters",
+    "into segments by similar Core Jobs, and writes one report \u2014 data-quality summary,",
+    "segments with personas, structured Solutions and Problems, a Consideration Set,",
+    "value hypotheses, and what to interview next. Use for \"analyze my interviews\", \"extract",
+    "jobs from these transcripts\", \"find the segments in these calls\". Defaults to English."
+  ],
+  "nmt-craft-go-to-market": [
+    "Write the go-to-market communication for a chosen segment using Ivan",
+    "Zamesin's AJTBD / Next Move Theory methodology. Input \u2014 a $nmt-craft-value-proposition",
+    "result (best), a $nmt-product-requirements PRD, a $nmt-market-research result, or",
+    "a manual segment+Jobs description. Output \u2014 ready-to-publish landing-page copy,",
+    "ad/creative copy built on the seven Job-language formulas, and a GTM/growth plan",
+    "(channel hypotheses, lead magnets, viral loops, cross- sell/upsell/retention). Everything",
+    "speaks through the Big Job, in concrete success criteria not adjectives, with features",
+    "as proof. Use when the user wants landing copy, ad copy, creatives, channel hypotheses,",
+    "or a launch plan \u2014 \"write the landing / the copy / the go-to-market\". Two modes",
+    "\u2014 Quick (default) and Deep. Defaults to English."
+  ],
+  "nmt-craft-value-proposition": [
+    "Generate the strongest possible Value Proposition for a chosen segment",
+    "using Ivan Zamesin's AJTBD / Next Move Theory methodology (distinct from generic",
+    "Christensen JTBD). Input \u2014 a $nmt-market-research result OR a manual segment+Jobs",
+    "description. It extracts the segment's dominant success criteria, builds the Job",
+    "Graph + Critical Chain of Jobs, generates value hypotheses via the value-creation",
+    "mechanics catalog, filters on feasibility, cost, unit economics, and competitiveness,",
+    "ranks by RICE, and surfaces a primary + supplementary value proposition with top-3",
+    "RAT cards and a PRD-ready spec for $nmt-product-requirements. Use when the user",
+    "wants a value proposition, differentiation, or asks \"how do we win this segment\".",
+    "Two modes \u2014 Quick (default) and Deep. Defaults to English."
+  ],
+  "nmt-update": [
+    "Maintain the pinned NMT business library through its canonical repository",
+    "when the user explicitly requests an update; preserve local adaptations and publish",
+    "a reviewed source version before global installation."
+  ],
+  "business-hypothesis-check": [
+    "Define observable expectations and compare them with sourced facts when",
+    "checking a business claim, operational pilot or implementation outcome; distinguish",
+    "missing evidence from contradiction and define the next test."
+  ]
+}

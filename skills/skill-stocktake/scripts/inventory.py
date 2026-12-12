@@ -11,6 +11,36 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+def _scalar(first: str, tail: list[str]) -> str:
+    """Read the flat descriptive scalars used by SKILL.md, without executing YAML."""
+    block = first in {">", ">-", ">+", "|", "|-", "|+"}
+    parts = [] if block else [first]
+    for line in tail:
+        if line and not line[0].isspace():
+            break
+        if not block and line.lstrip().startswith("#"):
+            continue
+        parts.append(line.strip())
+    if block and first.startswith("|"):
+        return "\n".join(parts).strip()
+
+    # A wrapped plain value starts on the key line. Fold its continuation
+    # like a > block. Empty lines delimit paragraphs, sibling keys end it.
+    if not block and not first.startswith(("'", '"')):
+        parts = [re.split(r"\s+#", part, maxsplit=1)[0] for part in parts]
+    value = re.sub(r"\n+", lambda m: " " if len(m[0]) == 1 else m[0][1:],
+                   "\n".join(parts)).strip()
+    if not block and len(value) >= 2 and value[0] == value[-1]:
+        if value[0] == "'":
+            return value[1:-1].replace("''", "'")
+        if value[0] == '"':
+            try:
+                return json.loads(value)
+            except json.JSONDecodeError:
+                return value[1:-1]
+    return value
+
+
 def metadata(text: str) -> dict[str, str]:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     if not text.startswith("---\n"):
@@ -19,17 +49,9 @@ def metadata(text: str) -> dict[str, str]:
     result: dict[str, str] = {}
     for index, line in enumerate(front):
         match = re.match(r"^(name|description):\s*(.*)$", line)
-        if not match:
-            continue
-        key, value = match.groups()
-        if value in {">", ">-", "|", "|-"}:
-            continuation = []
-            for following in front[index + 1 :]:
-                if following and not following[0].isspace():
-                    break
-                continuation.append(following.strip())
-            value = " ".join(continuation)
-        result[key] = value.strip("\"'")
+        if match:
+            key, first = match.groups()
+            result[key] = _scalar(first.strip(), front[index + 1:])
     return result
 
 

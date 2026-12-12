@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class SkillExamplesTest(unittest.TestCase):
     def scraper_client(self):
-        text = (ROOT / "skills/data-scraper-agent/SKILL.md").read_text()
+        text = (ROOT / "skills/data-scraper-agent/references/enrichment.md").read_text()
         code = re.search(r"```python\n(# ai/client.py.*?)\n```", text, re.S).group(1)
         requests = types.ModuleType("requests")
         requests.RequestException = type("RequestException", (Exception,), {})

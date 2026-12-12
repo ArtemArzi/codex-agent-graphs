@@ -6,6 +6,11 @@ materials; the collection does not relicense them or imply author endorsement.
 
 ## Ivan Zamesin / NMT
 
+Release 1.2.0 adapts the local chat, diagnosis, interview analysis, value
+proposition, product requirements and go-to-market entries. Detailed methods,
+templates and report checks are selected according to the requested output.
+The original skills, canon, author notices, licence files and pin are unchanged.
+
 Source: [Next Move Theory Canon and Skills](https://github.com/zamesin/Next-Move-Theory-Canon-and-Skills/tree/f8e87d10255b48d381ebc7fa65172960eb6d483f),
 pin `f8e87d10255b48d381ebc7fa65172960eb6d483f`, v0.6.18.
 Licence: **CC BY-NC-SA 4.0**, retained in each `skills/nmt-*/LICENSE`.

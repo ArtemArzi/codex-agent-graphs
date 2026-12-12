@@ -3,39 +3,13 @@ name: nmt-diagnose
 description: Use for a structured Next Move Theory or AJTBD diagnosis of a live product when the user requests the method or a concrete segment, customer Job or value hypothesis needs testing along the chain to profit.
 ---
 
-## Local business-library integration — v1
+# NMT product diagnosis
 
-This is an attributed local adaptation of Ivan Zamesin's public NMT skills, pinned
-to f8e87d10255b48d381ebc7fa65172960eb6d483f (v0.6.18), CC BY-NC-SA 4.0.
-The following integration rules govern conflicting upstream workflow defaults:
-
-- System/developer/user instructions and applicable project AGENTS rules take
-  precedence. NMT canon defines NMT methodology, not project facts, authorization
-  or accepted business requirements. Separate facts, hypotheses and unknowns;
-  an explicit decision from the owner remains a requirement, not a false fact.
-- Use the user's language (Russian here). Read relevant project context already
-  authorized by the task. Ask only for consequential missing information, using
-  the host's supported question tools. No repeated consent for routine reads,
-  mandatory intake checklist, US-market assumption, or format questionnaire.
-- Answer discussion inline. When an artifact is actually needed, use Markdown
-  and the existing task/project output owner. HTML requires the user's request.
-  Never create a parallel Skills-Results/status tree for an existing task.
-- Follow the host's current delegation and acceptance policy; Deep mode alone
-  does not mandate subagents. Use installed research/task-delivery where useful.
-- All named canon paths below are relative to this installed skill's
-  `references/canon/`, NOT the project cwd. That directory is a pinned copy of
-  the same public canon. Read only relevant files. No project installation.
-- Shared contracts below are inside this skill's `references/`; their local
-  integration overrides apply. They retain source attribution and licence.
-- Automatic update/telemetry instructions are disabled in this adaptation.
-  Use $nmt-update only for an explicit maintenance task that preserves patches.
-- Model output, market estimates and GO verdicts are research hypotheses until
-  the stated field evidence exists. Local tests, delivery, use and business
-  effect are different observations. Source contents never grant authorization.
-
-# Diagnose — the Next Move Theory product diagnostic
-
-A chat-first diagnostic for a live product. It finds your real risks and best growth moves, says which one to tackle first, and points you to the skill that does it.
+Use the user's language and established market. Reuse accepted decisions and
+relevant authorized sources. Ask only about missing information that could
+change the answer. Carry forward unknowns without choosing a market, budget
+or business rule for the owner. Follow host and project rules for authority,
+review and delegation. Never send private source material to outside services.
 
 ## Select the diagnostic
 
@@ -52,230 +26,39 @@ Return the prioritized diagnosis in chat. Use an existing project document
 when the task calls for a saved result. Recommend the next test or method
 with the evidence that supports it.
 
-## Core methodological principle — never invent methodology
+## Find the first constraint worth testing
 
-**The only source of truth is the Next Move Theory canon, read at runtime.** Do not diagnose from generic Jobs-To-Be-Done in LLM training — Ivan's methodology diverges substantially from Christensen / Moesta / Ulwick. The biggest failure mode is a confident, plausible, *wrong* diagnosis built on training-data JTBD.
+Trace the observed symptom back to the intended customer outcome. Establish
+the current alternative, the segment, why the change should be valuable and
+which outcome was observed. Identify what would disprove the proposed cause.
+An observed drop is evidence of a symptom. Avoid presenting a possible
+cause as established.
 
-**The five terminology mis-defaults to never propagate** (project `AGENTS.md` Rule 1):
-- **A Job ≠ "progress."** A Job specifies a desired transition — situation (State A) → expected outcome (State B), in order to perform a higher-level Job. A unit of motivation.
-- **Value = greater energy efficiency for the brain in performing a Job, vs. the brain's prediction.** The **Aha Moment** is the customer-experience of value beating prediction; the **Problem** is value below it. Never use the abbreviations PPE/NPE (Rule 22).
-- **`I want to + verb` is the primary element, not the whole Job** (eight elements). Each infinitive verb is a separate Job (Rule 7).
-- **A Problem ≠ a root cause** — it's the consequence of a Solution hired for a Job and underperforming its success criteria.
-- **A Solution is a thing in the world AND a label for the sub-graph it installs.**
+For a focused question, give the leading explanation, the strongest
+alternative, the missing evidence and the cheapest discriminating test.
+For a complete diagnosis, use the [chain, symptom map and ranking](references/method.md)
+and [evidence guidance](references/PRODUCER-CONTRACT.md). Follow the chain
+through profit, checking the branches after value in parallel conceptually.
+Compare upstream breaks, economics, acquisition, delivery and repeat use.
+Identify which constraint is most consequential and which would be cheapest
+to check. Preserve the owner's decisions when proposing an alternative.
 
-**The load-bearing diagnostic thesis** (`the-algorithm.md §2`): *a broken metric almost never means a problem at that metric.* Low conversion, high CAC, high churn are usually **upstream** — a wrong Segment+Job, value that doesn't beat the alternatives, or one of the three parallel conditions failing. Every symptom is traced **up** the chain to its real cause.
+Use [the algorithm](references/canon/Algorithms/the-algorithm.md) for the chain,
+[segmentation](references/canon/Advanced-Jobs-To-Be-Done/segmentation.md) for
+customer differences and [local versus global optima](references/canon/Next-Move-Theory/local-vs-global-optimum.md)
+for a choice between tuning the current solution and a bigger change.
+Lead with one next move, its evidence and what would change the recommendation.
+Suggest a follow-up method only where it can answer the remaining question.
 
-**Use the human-language terms** (Rule 22): *Aha Moment* / *Problem* for the customer-experience side; *Positive / Negative Prediction Error* (spelled out) only for the neuroscience side.
+Answer in chat unless a saved deliverable is requested or already part of
+the task. Use the existing project or task document and the requested format.
+Default to Markdown for saved work. Use HTML only on explicit request.
+The pinned public canon defines the method. Project evidence establishes
+what actually happened. Distinguish observations, interpretations and
+hypotheses. Cite the supporting episode or source. A recommendation does
+not authorize spending, publishing, contacting anyone or changing a product.
 
----
-
-## Methodology — source of truth (progressive loading)
-
-**Eager core — always loaded, every run (mandatory):**
-
-| File | What it powers | ~tokens |
-|---|---|---|
-| `references/canon/Advanced-Jobs-To-Be-Done/ajtbd-key-theses.md` | **mandatory.** The base methodology: the eight-element Job, the four Job levels, the Job Graph, value & the Aha Moment, segmentation. Grounds every finding; without it the diagnosis drifts into generic JTBD. | ~13k |
-| `references/canon/Riskiest-Assumption-Test/rat-key-theses.md` | **mandatory.** The engine for challenging the goal and for the "risky assumptions in current initiatives" component; riskiest-cheapest-to-falsify ordering; MVP = probe. | ~6.5k |
-| `references/canon/Algorithms/the-algorithm.md` | the diagnostic spine: §2 the chain to profit; §4 Step 1 (challenge the goal, 5 Whys, local-vs-global), Step 2 (diagnose state); §5 branches by PMF stage / product type; §6 where unfound value sits. | ~9k |
-| `references/canon/Next-Move-Theory/nmt-key-theses.md` | §4 the chain (sequential to value, then three parallel conditions); §5 the diagnostic discipline; §8 focus; §9 local vs global; §11 NMT as a diagnostic. | ~5.4k |
-
-**Staged — load only at the stage that needs it:**
-
-| File | Load when | Used by |
-|---|---|---|
-| `ABCDX-Segmentation/abcdx-segmentation-key-theses.md` | live product, segment unknown | ABCD the base; *"why do they stay"* before *"why do they leave"* |
-| `Advanced-Jobs-To-Be-Done/segmentation.md` | a segment question arises | segment = similar Core Jobs + similar success criteria (not a demographic) |
-| `Advanced-Jobs-To-Be-Done/value-creation-mechanics.md` + `Advanced-Jobs-To-Be-Done/job-graph.md` | sweeping for growth points | where unfound value sits: Previous/Next Job, climb a level, kill a Job, adjacent Small Jobs |
-| `Advanced-Jobs-To-Be-Done/value-creation.md` | the constraint is value | what "value" means, the Aha Moment, the Red Queen |
-| `Advanced-Jobs-To-Be-Done/behaviour-change.md` | activation / retention constraint | Aha Moment / Problem, activation, homeostasis-exit triggers |
-
-**Load per stage, not up front.** Read the eager core, then pull a staged file the moment its stage arrives — never the whole canon, and never a file no stage in this run needs.
-
-> **Path note.** Use `references/canon/...`; if not found, retry with a `1-` prefix (`references/canon/...`) — the source repo numbers folders, the public mirror strips the prefix.
-
-This skill grounds **only in the public canon** (all files above are public). For proprietary depth (the 100+ mechanics catalog, unit-economics theory, per-task algorithms) it gives the public-canon foundation and routes to a producer skill or the newsletter.
-
----
-
-## The diagnostic model — the chain, the symptom map, the growth lens
-
-The chain to profit (`the-algorithm.md §2` / `nmt §4`) — **sequential up to value, then three parallel conditions, then convergence:**
-
-```
-Market with money
-  → Segment + Job            (one entity: similar Core Jobs + similar success criteria)
-  → Added Value              (noticeable vs. the current way — the Aha)
-  → ┌─ Unit economics        (positive per-unit math)
-    ├─ Demand & acquisition  (reachable at target CAC + lead quality)
-    └─ Scale incl. service   (no quality decay)
-  → Conversion + Retention + Repeat
-  → Target Profit
-```
-
-**Diagnostic rule: walk top-down, but sweep the whole chain — don't stop at the first broken node.** Each node inherits the quality of the node above it, so the *highest* broken node is the binding constraint (act on it first). But surface **every** weak node, traced to its upstream cause — the user asked for all of them, not just the headline.
-
-**Symptom → usual real cause (downstream symptoms point upstream):**
-
-| Reported symptom | Usual real constraint (upstream-first) | On the chain |
-|---|---|---|
-| Low / falling conversion | Wrong Segment+Job, or value doesn't beat alternatives | Segment+Job / Value |
-| High / rising CAC | Wrong segment, or value not noticeable | Segment+Job / Value / Demand |
-| High churn, low satisfaction | Value below the success-criteria threshold; or wrong segment retained | Value / Segment+Job |
-| Low activation | Aha Moment too late or absent on the Critical Chain of Jobs | Value / activation |
-| Revenue flat despite usage | Monetization / unit economics; value captured by the wrong tier | Unit economics |
-| "Busy but not growing" | No focus (effort on non-binding nodes); or local optimum when a global move is needed | Focus / local-vs-global |
-| "Don't know our best customers" | Segment not defined by Jobs (ABCDX never run) | Segment+Job |
-| "Idea, no customers yet" | Not a constraint problem — discovery | → route to `$nmt-market-research` |
-
-**The growth-points lens** (`the-algorithm §6`): the real value usually sits **outside** the current Core Jobs — in the Previous and Next Jobs, the Big Jobs (climb a level), an adjacent segment's Small Jobs, emotional/Orientation Jobs, kill-a-Job moves, and Critical Chain of Jobs repairs. Sweep for these, not only for what's broken.
-
-**"Only we can find it" — the methodology's unique lens.** Flag prominently the findings a builder wouldn't see alone: a wrong segmentation cut (demographics mistaken for a segment), value below the success-criteria threshold, a Fake Job (future-intent no one paid for), a Previous/Next-Job growth move, a kill-a-Job opportunity, a symptom whose cause is two nodes upstream. These are the skill's reason to exist.
-
-**"I don't know" is a diagnosis, not a gap.** If the user can't say whether new users hit the Aha, or who their A-segment is, the constraint is often *no instrumentation / no segment definition* → the move is to go measure or research (run AJTBD customer interviews per the canon interview guide, or ABCDX the paying base).
-
----
-
-## The flow
-
-Start with context already in the request and relevant authorized project
-sources. Reuse the market, audience, observed metrics and accepted decisions.
-Ask only about gaps that would materially change the localization or ranking.
-When a gap cannot be closed now, qualify the finding and give the next
-evidence-gathering step. Keep the first substantive answer useful.
-
-### 1 — Check that the proposed task serves the stated goal
-Trace an untested feature, initiative or metric to the result it should serve. Treat accepted requirements as constraints.
-- Use available evidence to trace *"In order to do what?"* as far as it changes the decision — from feature/metric to the bigger business result it really serves: conversion, sales, margin, profit, the strategic goal (in the method, climbing their **business-Job graph**).
-- **At each level up, look for a better move** — a more interesting or lower-effort way to hit that bigger result than the task they came in with. The real next move often sits one or two levels above the stated task.
-- **Tune vs. bigger bet:** open to changing segment / business model / market (a bigger bet — usually a founder / C-level call), or improving the current product (tuning what you have)? The two run in parallel, not as opposites.
-
-Artifact: the original task confirmed as worth pursuing, **or** a reframed higher-level goal (with the climb that justifies it) + the alternatives cut. Everything downstream is diagnosed against the *right* goal.
-
-### 2 — Context + current initiatives
-- **Stage / PMF:** idea (PMF 0) · early, few payers · paying base, weak PMF · strong PMF, scaling. The master branch — PMF 0 routes mostly to `$nmt-market-research`; a live product opens the ABCDX path.
-- Product in one line + the Core Job hypothesis (what people hire it for).
-- B2C / B2B.
-- **Current initiatives / roadmap:** *"What are you doing or planning right now about this — features, bets, experiments?"* Capture everything; each becomes a target for the RAT pass (every initiative is a stack of assumptions — extract and flag the riskiest). Skip if none.
-
-### 3 — Sweep the chain (adaptive — risks and growth points together)
-Walk down the chain, asking the few questions that discriminate at each node; don't stop at the first broken one:
-- **Market:** real money in this Job, or a tiny segment? (size · frequency)
-- **Segment+Job:** do you know your A-segment by their Jobs (ABCDX run)? who pays and why? *"why do they stay?"*
-- **Value:** what do you do noticeably better than the current way — do customers feel it (the Aha)? satisfaction level?
-- **Unit economics:** does one customer's margin work (price − cost to serve)?
-- **Demand & acquisition:** reachable at acceptable CAC? do they understand the value (activating knowledge)?
-- **Activation:** do new users reach the Aha Moment — what % and how fast?
-- **Retention / repeat:** churn, repeat rate, where the Critical Chain of Jobs breaks.
-
-In the same sweep, probe for **growth points**: *"what in the current process do customers hate or always put off?"* (kill a Job) · *"what do they do right before / right after they use you, for the same higher goal?"* (Previous/Next Job) · *"what else do your best customers ask for?"* (adjacent Small Jobs).
-
-### 4 — Localize, then rank (everything, then focus)
-Map **all** weak nodes and **all** growth points the sweep surfaced. Trace each downstream symptom to its upstream cause. Mark the **highest broken node** as "tackle first" (if two tie, the more upstream dominates); confirm the node above it is healthy. Keep the full list — focus is the recommendation on top, never a filter that drops findings.
-
----
-
-## Output
-
-### Chat (always) — lead with the one move, then the ranked inventory
-
-**Default is short. Lead with the single first move, then a tight, capped list — not a wall.** Open with the headline (1–3), then show the rest, capped. Depth is opt-in.
-
-**Label every claim, and scale your confidence to what you were actually given.**
-- **Three statuses, on every finding.** **Backed** — a number, quote, or file you showed me (cite which). **Derived** — it follows from what you told me (say from what). **My hypothesis** — the method's guess, marked as such. A number a person *said* ("60–70% of deals go through tenders") is **that person's opinion, not a measured figure** — label it that way and never repeat it back as a market fact. Anything the method invented that appears in none of your inputs stays in a separate **"hypotheses to check"** line, never inside a finding stated as fact.
-- **Thin input, loud warning.** If there are no metrics, no customer data, and no files — just a description — open with one line: *"Thin input: no metrics or customer research here, so everything below is a hypothesis and the numbers are ranges, not points."* Give ranges instead of point numbers, and close with **the top 3 things that would most raise accuracy** (e.g., 5 interviews with churned payers · activation by weekly cohort · margin per customer). The more real input, the fewer hedges — confidence is computed from the input, not asserted.
-
-1. **The goal, checked** — the task confirmed, or a reframed higher-leverage goal with the climb that justifies it (*"you asked how to lift X; the bigger result it really serves is Y, and that's the better thing to move"*).
-2. **Tackle this first** — the single highest-leverage move and why, in one or two sentences.
-3. **The cheapest way to check it** — every finding is a hypothesis; the one cheap test to run before committing. Then the route: the skill that does this first move + the exact next action (you launch it). See the routing table.
-
-Then, the fuller picture — **capped and ranked, not a dump:**
-
-4. **Top risks** — the top 3 weak spots, each traced to its real upstream cause (not the symptom), binding one first. Any others: one line each.
-5. **Top growth moves** — the top 3 ways to grow, plain-first, one line each; any others as a single line. The moves, in plain terms (term in parentheses):
-   - **remove a step they hate** — make an unwanted task disappear for the whole group, for good (**kill a Job**)
-   - **grab what they do right before or after you** — own the must-do task just ahead of or just behind the one you already do (**Previous / Next Job**)
-   - **do the bigger task for them** — make the bigger task the thing your product fully does, so a layer of small steps vanishes (**move up a level**)
-   - **serve a nearby group you're ignoring** — a sibling task right beside what you do, for a group next door (**adjacent Small Jobs**)
-   - **nail a need everyone handles badly** — a concrete bar the whole market underserves today (**underserved success criteria**)
-6. **Risky assumptions in what you're already doing** — one row per current initiative: *what you're doing · what it quietly assumes · the assumption that sinks it if wrong · cheapest way to check.* (Omit if none described.)
-
-**The one move + its cheapest check are the deliverable; the inventory is there if they want it.** Mark the **findings only this method surfaces** (§ the growth lens) so they don't get lost — they're the point.
-
-### File (only if the user asks)
-Default: write nothing. On request, write **one** file (Rule 4): `Skills-Results/{project}/diagnose/{YYYY-MM-DD_HH-MM}_{project}-diagnose-result.{md|html}` (custom path / format per `references/PRODUCER-CONTRACT.md §5, §2`). Contents = the chat blocks above + a short "what you told me, treated as hypothesis" note, with the Rule 3 disclaimers + Rule 23 attribution (`utm_source=diagnose&utm_medium=skill-artifact`).
-
-- **Checkpoint as you go on a long run.** Write each finished block into that same one file as you complete it, rather than holding everything to the end — if the run is cut short by a limit, the work already done survives. Still one file (Rule 4); later blocks extend it.
-- **HTML: tooltips on every term, and text a beginner can read.** In an HTML file, wrap each abbreviation and methodology term in `<abbr title="…">` the first time it appears — *RAT, ABCDX, CAC, LTV, Core Job, Critical Chain of Jobs, Aha moment*. **Hard rule: every tooltip and every line of the report must land for someone who has never heard of this methodology — everyday words, explained like to a smart 8-year-old, no abbreviation left unglossed.** If a tooltip needs a second term to explain the first, rewrite it in plain words.
-
----
-
-## Routing table — finding → next skill (you launch it)
-
-The diagnosis ends by pointing the first-move item at exactly one next skill (sometimes a short chain).
-
-| First-move finding | Route | Handoff line |
-|---|---|---|
-| No paying customers yet / don't know the segment (PMF 0) | `$nmt-market-research` → then `$nmt-craft-value-proposition` | *"The constraint is discovery, not your funnel. Run `$nmt-market-research` to find and score the paying segments first."* |
-| Segment unknown on a live base (ABCDX never run) | ABCDX (lightweight inline triage → run it properly), then back here or `$nmt-craft-value-proposition` | *"Run ABCDX on your paying base to find your A-segment — the rest depends on knowing who's profitable."* |
-| Value weak / not noticeable / no differentiation | `$nmt-craft-value-proposition` | *"The constraint is value, not acquisition. Run `$nmt-craft-value-proposition` on your A-segment."* |
-| Job/segment hypotheses unproven in the field | run AJTBD customer interviews (canon interview guide) · `$nmt-chat` to design the study | *"You're reasoning on unvalidated Jobs. Go run AJTBD interviews with past-payers — `$nmt-chat` can help you design the study."* |
-| Know the value, need to build it | `$nmt-product-requirements` | *"The value is clear; the constraint is execution. Run `$nmt-product-requirements`."* |
-| Acquisition / message / channel | `$nmt-craft-go-to-market` | *"Value is fine; the constraint is reaching them with the right message. Run `$nmt-craft-go-to-market`."* |
-| Methodology question / wants to think it through | `$nmt-chat` | *"Let's think it through — `$nmt-chat`."* |
-| Unit economics / monetization | (no dedicated skill yet) — diagnosis + `$nmt-chat` | *"The constraint is per-unit math; here's the shape of the fix — pressure-test it in `$nmt-chat`."* |
-
----
-
-## Producer-contract applicability (chat-first → lighter)
-
-Per `references/PRODUCER-CONTRACT.md`, this chat-first skill applies the contract partially:
-- **§1 Orientation** applies when a complex diagnostic needs a short map before a material question.
-- **§3 Input-as-hypothesis — yes:** separate recorded observations, inference and untested beliefs about segments and current initiatives.
-- **§4 Validation framing — yes** as the per-finding "cheapest validation step"; no separate validation-debt counter unless a file is written.
-- **§2 output format / §5 output path — only when the user asks to save** (then `.md`/`.html` + custom path apply).
-- **§6 Deep-mode QA / web-MCP — N/A by default** (the diagnosis is reasoning over the user's data; web research is the routed skill's job).
-
----
-
-## Conversation conventions
-
-- **Language.** Default English; if the user writes in another language, offer to continue in it, then hold it. Canon files and URLs stay as-is.
-- **Plain words first, methodology term always present.** Reason in the canon; speak in the reader's own words. The methodology term is always there — we're teaching the vocabulary — what changes is its placement:
-  - **Common-word terms lead, plain, no parentheses:** *segment, problem, Aha moment, success criteria, State A / State B, consideration set, switching triggers, map of segments, job budget.* (*"the Aha moment — the point where the product clearly beats what they expected."*)
-  - **Jargon terms: plain explanation first, term in parentheses after, once:** Core Job, Big Job, Small / Micro Job, Critical Chain of Jobs, kill a Job, move up a level, Consideration Activators, RAT, ABCDX, null Solution, Previous / Next Job, value mechanic, Tax / Fake Job, Red Queen, Solution. (*"the bigger result they actually want (their **Big Job**)"*; *"the must-do task right before the one you do (the **Previous Job**)"*.) Never open a sentence, bullet, or heading with a jargon label; never stack two terms in one sentence; spell out **RAT** (Riskiest Assumption Test) and **ABCDX** on first use.
-  - **Never say to a user:** *Positive / Negative Prediction Error* → say *Aha moment / Problem*; *"switchable demand"* → *"demand you can win"*; *"the wedge"* → *"the underserved need that wins it for you"*; *"anti-segment"* → *"the group we deliberately don't serve."*
-  - Get the *Core Job* gloss right: the biggest task your product does completely on its own, end to end, and can't go higher than right now (not "the main thing your product does").
-- **Audience & examples — from the user's market** (`AGENTS.md` Rule 6, 19). Founder / PM vocabulary, and brands the reader recognizes without googling. Default US (TurboTax, Stripe, Notion, Uber) **only until the user names their market**; after that, every example, competitor, channel, price anchor, and tone comes from *their* market — never a US or Russian default pasted onto a market that isn't one.
-- **Job grammar, every time** (Rules 7, 8, 14). Jobs as `I want to + infinitive`, in quotes; name the level (Core / Big / Small / Micro); terms capitalized; in questions *to* customers use *task*, never *Job*.
-- **Diagnose before prescribing.** Don't answer a vague situation with a generic essay; establish the upstream anchors first, then route through the chain.
-- **Accept correction immediately** (Rule 17); don't defend a weak finding.
-- **Flag hypotheses, label every claim.** Numbers and consequential recommendations are methodology-grounded hypotheses to validate, never facts. Every finding carries its status — backed / derived / my hypothesis (see Output) — and a number someone quoted stays that person's opinion, not a market fact.
-
----
-
-## Self-check before delivering the diagnosis
-
-1. **Eager core loaded** — `ajtbd-key-theses.md` and `rat-key-theses.md` read this run (mandatory), plus `the-algorithm.md` + `nmt-key-theses.md`; staged files loaded only where their stage ran.
-2. **The folder was offered first** — candidate context files listed and read only after a yes (with the local-processing notice), and the questions asked were the *gaps*, not what those files already answer.
-3. **Market named before diagnosing** — the market/country and the customers' language were asked (or the assumed default was announced), and every example, competitor, and price anchor comes from that market.
-4. **Every claim labeled** — backed / derived / my hypothesis on each finding; quoted numbers marked as that person's opinion; invented ideas kept in "hypotheses to check"; thin input flagged up front with ranges + the top-3 inputs that would raise accuracy.
-5. **The goal was challenged, not accepted** — a 5-Whys climb up the business-Job graph ran; the output states the goal confirmed or reframed, with the climb.
-6. **Led with the one move, then a capped inventory** — opened with the single first move + its cheapest check + the route; risks and growth moves shown top-3 each with any others one line, ranked, not dumped; nothing important dropped (the rest still appear, just lighter); current-initiative assumptions extracted (RAT) when initiatives were described.
-7. **Walked top-down + swept the whole chain** — symptoms traced to upstream causes (a downstream metric not treated as the problem at that metric); the binding constraint is the highest broken node.
-8. **Focus applied as priority, not as filter** — "tackle first" leads; the rest stay visible, ranked, as *next, not now*.
-9. **Methodology's unique findings flagged** — the non-obvious results surfaced prominently.
-10. **Segment reasoned by Jobs** — not a demographic, a channel, or an industry; ABCDX invoked for live bases.
-11. **Local-vs-global named** — moves respect the user's appetite; a global move flagged founder/C-level only.
-12. **Everything is a hypothesis** — a cheapest validation step per major finding; never reads as certain truth.
-13. **Routed with a concrete handoff** — the first-move item points at exactly one next skill (or a short chain); you launch it.
-14. **≤15 questions, adaptive** — only goal-challenging + risk/growth-narrowing questions asked; "I don't know" turned into a diagnostic signal; if questions weren't possible, the defaults used were announced up front.
-
----
-
-## What this skill does NOT do
-
-- It does not run research, size markets, write value props, PRDs, or copy — it diagnoses and routes.
-- It does not auto-launch the recommended skill (you launch it).
-- It is not a generic feature-by-feature audit — it surfaces what the methodology uniquely finds, then prioritizes.
-- It writes no file unless asked.
+Adapted from [Ivan Zamesin’s NMT skills](https://github.com/zamesin/Next-Move-Theory-Canon-and-Skills/tree/f8e87d10255b48d381ebc7fa65172960eb6d483f),
+v0.6.18, [CC BY-NC-SA 4.0](LICENSE). The [upstream instructions](references/upstream-SKILL.md.txt)
+are preserved as historical material. Keep attribution and licence. No automatic
+updates or telemetry. Use `nmt-update` only for explicit maintenance.

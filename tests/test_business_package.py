@@ -72,6 +72,30 @@ class BusinessPackageTests(unittest.TestCase):
                 self.assertFalse(Path(target).is_absolute(), (doc, link))
                 self.assertTrue((doc.parent / target).is_file(), (doc, link))
 
+    def test_local_nmt_entries_and_report_guides_travel_with_the_skill(self):
+        for name in self.pack["managed_skills"]:
+            if not name.startswith("nmt-") or name in {"nmt-update", "nmt-market-research"}:
+                continue
+            with self.subTest(skill=name):
+                skill = ROOT / "skills" / name
+                entry = skill / "SKILL.md"
+                refs = skill / "references"
+                sources = [entry, refs / "method.md", refs / "PRODUCER-CONTRACT.md",
+                           refs / "READABILITY-CONTRACT.md"]
+                if name not in {"nmt-chat", "nmt-diagnose"}:
+                    sources.append(refs / "report.md")
+                    self.assertIn("](references/report.md)", entry.read_text())
+                self.assertIn("](references/method.md)", entry.read_text())
+                self.assertIn(self.pack["upstream_pins"]["nmt"]["commit"], entry.read_text())
+                for doc in sources:
+                    body = doc.read_text(encoding="utf-8")
+                    self.assertEqual(body.count("```") % 2, 0, doc)
+                    for link in re.findall(r"\]\(([^)]+)\)", body):
+                        if "://" in link or link.startswith("#"):
+                            continue
+                        target = (doc.parent / link.split("#", 1)[0]).resolve()
+                        self.assertTrue(target.is_relative_to(skill) and target.is_file(), (doc, link))
+
     def test_missing_observations_stay_open_in_shipped_hypothesis_helper(self):
         script = ROOT / "skills/business-hypothesis-check/scripts/hypothesis_report.py"
         payload = {"hypothesis": "Employees use the changed process", "expectations": [

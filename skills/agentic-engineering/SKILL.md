@@ -1,6 +1,6 @@
 ---
 name: agentic-engineering
-description: Operate as an agentic engineer using eval-first execution, decomposition, and cost-aware model routing.
+description: Define acceptance criteria for agent-assisted engineering, check implementation evidence and verify regressions.
 metadata:
   origin: ECC
 ---
@@ -21,9 +21,8 @@ alternative where possible and record the exact remaining gap.
 ## Operating Principles
 
 1. Define completion criteria before execution.
-2. Decompose work into agent-sized units.
-3. Route model tiers by task complexity.
-4. Measure with evals and regression checks.
+2. Split work only when separate checks or independent progress justify it.
+3. Measure with evals and regression checks.
 
 ## Eval-First Loop
 
@@ -34,7 +33,7 @@ alternative where possible and record the exact remaining gap.
 
 ## Task Decomposition
 
-Prefer small independently verifiable units when decomposition helps; fifteen minutes is a sizing hint, not a delegation requirement:
+When splitting work, look for these properties.
 - each unit should be independently verifiable
 - each unit should have a single dominant risk
 - each unit should expose a clear done condition
@@ -45,7 +44,10 @@ Use the host's configured roles and preserve the user's manual root effort.
 Default to root execution. Simple engineering gets its configured bounded
 result review; whole-plan/result acceptance is reserved for complex engineering
 or material risk. Do not select vendors, upgrade models or spawn agents from
-this skill's examples. Delegate only when an independent block repays handoff.
+this skill's examples. For optional delegation, weigh the benefit of independent
+work against handoff cost. Follow the host's rules for required review. When
+dispatching, use clean history (`fork_turns="none"` in native Codex) and include
+the objective, scope, sources, constraints and acceptance criteria.
 
 ## Session Strategy
 

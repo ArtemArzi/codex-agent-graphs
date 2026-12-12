@@ -1,6 +1,6 @@
 ---
 name: configure-ecc
-description: Interactive installer for Everything Claude Code — guides users through selecting and installing skills and rules to user-level or project-level directories, verifies paths, and optionally optimizes installed files.
+description: Install selected Everything Claude Code (ECC) skills or rules, verify an ECC installation, or configure its components for a user or project.
 metadata:
   origin: ECC
 ---
@@ -16,10 +16,15 @@ Claude target directory for a Codex installation.
 
 ## When to Activate
 
-- User says "configure ecc", "install ecc", "setup everything claude code", or similar
-- User wants to selectively install skills or rules from this project
-- User wants to verify or fix an existing ECC installation
-- User wants to optimize installed skills or rules for their project
+Use only for requests about installing, checking, repairing or configuring
+Everything Claude Code. For general skill audits or optimization, use
+`skill-stocktake` if available or review the requested inventory directly.
+An audit grants no installation or editing authority.
+
+For an ECC comparison or verification alone, inspect the supplied source and
+target read-only. Use the drift checks in Steps 2 and 3 and the verification
+in Step 4. Skip bootstrap, cloning, copying and customization. For a selected
+component, keep that selection instead of expanding it to a default bundle.
 
 ## Prerequisites
 
@@ -64,7 +69,7 @@ Store the choice as `INSTALL_LEVEL`. Set the target directory:
 - Project-level: `TARGET=.claude` (relative to current project root)
 - Both: `TARGET_USER=~/.claude`, `TARGET_PROJECT=.claude`
 
-Create the target directories if they don't exist:
+Create only the required directories for the authorized installation. For both component types:
 ```bash
 mkdir -p $TARGET/skills $TARGET/rules
 ```
@@ -75,9 +80,10 @@ mkdir -p $TARGET/skills $TARGET/rules
 
 ### 2a: Choose Scope (Core vs Niche)
 
-Default to **Core (recommended for new users)** — copy `.agents/skills/*` plus `skills/search-first/` for research-first workflows. This bundle covers engineering, evals, verification, security, strategic compaction, frontend design, and Anthropic cross-functional skills (article-writing, content-engine, market-research, frontend-slides).
+For rules alone skip Step 2. For named skills go directly to Step 2d.
+When a bundle is requested, **Core** is one option. It includes `.agents/skills/*` plus `skills/search-first/` for research-first workflows. This bundle covers engineering, evals, verification, security, strategic compaction, frontend design, and Anthropic cross-functional skills (article-writing, content-engine, market-research, frontend-slides).
 
-Use the host's available question mechanism (single select):
+Use the host question mechanism only when this choice is still open.
 ```
 Question: "Install core skills only, or include niche/framework packs?"
 Options:
@@ -91,7 +97,8 @@ If the user chooses niche or core + niche, continue to category selection below 
 
 ### 2b: Choose Skill Categories
 
-There are 7 selectable category groups below. The detailed confirmation lists that follow cover 45 skills across 8 categories, plus 1 standalone template. Use the host question mechanism with multiple selections where supported, or a concise chat choice:
+Offer categories only for an unresolved niche selection. Check the actual
+contents of the reviewed source. Use the examples below if they apply.
 
 ```
 Question: "Which skill categories do you want to install?"
@@ -108,7 +115,7 @@ Options:
 
 ### 2c: Confirm Individual Skills
 
-For each selected category, print the full list of skills below and ask the user to confirm or deselect specific ones. If the list exceeds 4 items, print the list as text and use the host's available question mechanism with an "Install all listed" option plus "Other" for the user to paste specific names.
+Use the selected categories to narrow the list. Ask about individual choices only if the requested set remains ambiguous.
 
 **Category: Framework & Language (25 skills)**
 
@@ -238,7 +245,9 @@ Note: `continuous-learning` and `continuous-learning-v2` have extra files (confi
 
 ## Step 3: Select & Install Rules
 
-Use the host question mechanism with multiple selections where supported, or a concise chat choice:
+Skip this step for skills alone. Keep named rules scoped to the selected files
+and preserve their relative paths. The directory examples below apply only to
+whole rule sets. Ask about selection only if needed:
 
 ```
 Question: "Which rule sets do you want to install?"
@@ -320,28 +329,23 @@ For each issue found, report:
 
 ## Step 5: Optimize Installed Files (Optional)
 
-Use the host's available question mechanism:
-
-```
-Question: "Would you like to optimize the installed files for your project?"
-Options:
-  - "Optimize skills" — "Remove irrelevant sections, adjust paths, tailor to your tech stack"
-  - "Optimize rules" — "Adjust coverage targets, add project-specific patterns, customize tool configs"
-  - "Optimize both" — "Full optimization of all installed files"
-  - "Skip" — "Keep everything as-is"
-```
+Only customize the selected ECC files when requested. Reuse known project
+settings and ask only about unresolved choices that affect the result.
+Preserve local edits, back up the relevant target before changing it and
+repeat Step 4 against the intended merged files. Keep project requirements
+and security checks intact.
 
 ### If optimizing skills:
-1. Read each installed SKILL.md
+1. Read each selected ECC SKILL.md
 2. Ask the user what their project's tech stack is (if not already known)
 3. For each skill, suggest removals of irrelevant sections
 4. Edit the SKILL.md files in-place at the installation target (NOT the source repo)
 5. Fix any path issues found in Step 4
 
 ### If optimizing rules:
-1. Read each installed rule .md file
-2. Ask the user about their preferences:
-   - Test coverage target (default 80%)
+1. Read each selected ECC rule file
+2. Reuse project settings and check unresolved preferences for the requested edits:
+   - Existing test coverage requirements
    - Preferred formatting tools
    - Git workflow conventions
    - Security requirements

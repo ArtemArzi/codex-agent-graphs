@@ -24,7 +24,10 @@ python3 scripts/inventory.py --root /known/current/skills --file /exact/active/p
 ```
 
 It records names, descriptions, exact content hashes, resources and duplicate
-groups. It does not decide enablement, usage or quality. Add those from host
+groups. The helper reads top-level names and descriptions in common plain,
+quoted and block forms. It does not implement the entire YAML specification.
+Check unusual syntax against the original metadata before drawing conclusions.
+It does not decide enablement, usage or quality. Add those from host
 configuration or observed evidence; use `unknown` where unavailable.
 The older shell helpers are Claude-only legacy adapters, not Codex discovery.
 
