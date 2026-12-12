@@ -15,13 +15,14 @@ third-party data sharing.
 
 ## When to Use
 
-- The user asks "is this production-ready", "what would break in prod", "what
-  did we miss", "audit this repo", or "ready to ship?"
-- A feature was merged and needs a pre-deploy or post-merge risk pass.
-- A public launch, demo, customer rollout, or investor walkthrough is close.
-- CI is green but the user wants production risk, not only test status.
-- A deployed URL, release branch, PR, or current checkout is available for
-  evidence gathering.
+Use this for application-wide release readiness, an audit of the running
+product or a pre-deployment risk assessment. Establish the intended release,
+environment and critical workflows. A checkout, CI result or live URL can
+provide evidence after that decision.
+
+For "what did we miss?" about one function, review only that change and its
+affected callers. Expand to the whole application when the requested decision
+covers the release. Keep the explicit Security Scan route below.
 
 ## When Not to Use
 

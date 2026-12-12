@@ -1,15 +1,13 @@
 ---
 name: research
-description: Run fast, adaptive, evidence-backed research with native Codex tools, installed skills, MCP/apps, optional durable tracking, and bounded multi-agent depth. Use when the user asks to research, investigate, compare, verify current facts, survey a field, or produce a cited decision-ready answer; use a skill-only root loop by default and admit the graph only for deep, resumable, persistent, or independently verified work.
+description: Research a question, compare options or verify current facts with cited sources. Use when evidence affects a decision, including fast one-session answers and resumable research reports.
 ---
 
 # Research
 
 Host invocation: `$research` in Codex, `/cag:research` in Claude Code.
 
-Use one native Codex research loop. Add the graph only when durable state or
-independent verification closes a real need. Do not turn planning, searching,
-evidence capture, reconciliation, or drafting into separate graph nodes.
+Start with a direct answer in one session. Choose a saved run only for the tracking needs below.
 
 ## Task context and collaboration
 
@@ -17,57 +15,26 @@ Apply the inherited “Collaboration and useful questions” policy. Establish w
 
 ## Plain-language user updates
 
-Write every progress and final message in the user's language and in plain
-words. First say what was found or what is blocked, then what it means for the
-question or decision, and finally what happens next. Do not expose the research
-controller's internal log as the explanation.
-
+Use the user's language. Keep routine updates to one short paragraph.
 Required order: result → impact → next step.
-
-Use terms such as `controller`, `root`, `scout`, `receipt`, `digest`,
-`checkpoint`, `gate`, `verification` and `recovery` only when the exact internal
-name helps the user act or verify something; explain it on first use. Put hashes,
-artifact names and protocol details in an optional `Technical details:` block
-after the plain explanation. Keep ordinary progress to one short paragraph.
+Skip the internal log. When a technical name matters, explain it on first use.
+Put commands and identifiers in an optional `Technical details:` section.
 
 ## Inherited routing and acceptance policy
 
-Apply the global complex-engineering/material-risk threshold to EVERY review instruction below. Simple engineering gets one auxiliary `block_reviewer` result review; ordinary non-engineering reviews also use `block_reviewer` for the complete bounded artifact. Trivial chat/wording stays root-only. Only complex engineering or concrete material consequences require the whole-plan/whole-result acceptance pair. Length, a skill invocation, a profile label or a review request alone does not select an acceptance role. Stage/skill switches and routine same-outcome repairs reuse valid acceptance and the existing reviewer. Keep additional focused reviews bounded and justified; do not split risky work to evade acceptance.
+Host policy owns models, effort and independent review. For ordinary report
+reviews use `block_reviewer`. For complex engineering or material risk, get a
+fresh `task_plan_reviewer` before execution and a different `research_verifier`
+or the selected `deep_reviewer` for the result. The root reconciles findings
+against sources and waits for all required checks. Return corrections to the
+same reviewer. Reuse valid evidence for the same scope across skill changes.
 
-Controller compatibility: prefer skill-only/native review for ordinary and simple work. If an already active released controller requires an acceptance-role receipt below the global threshold and has no supported auxiliary-review completion route, degrade controller execution and preserve its state/pending obligations. Continue authorized work with the required `block_reviewer` verdict recorded in the existing handoff outside controller metadata. Never relabel that verdict as an acceptance role, alter graph identity/schema, clear pending obligations, or claim the controller is verified/complete. This protocol mismatch alone does not justify Astra; actual complex engineering/material risk still does.
-
-
-The effective user-level routing policy is the sole authority for model and
-effort selection; this skill never hardcodes either. For substantive research,
-the root owns the question, source decisions, final synthesis and
-reconciliation; auxiliary scouts, planners, synthesizers and focused reviewers
-receive fresh bounded context, remain leaf-only and may return bounded
-independent packets. Start every admitted child with a fresh context window
-(`fork_turns="none"` in native Codex). Its brief carries the exact question,
-relevant accepted constraints, source paths or URLs, known facts and unknowns,
-exclusions and required evidence. Require the child to read those sources and
-report missing context rather than assume access to the parent conversation.
-
-Only when the global complex-engineering/material-risk threshold is met, a fresh
-`task_plan_reviewer` accepts the plan and a different reviewer accepts the
-completed report. Normally use `research_verifier`. If host policy selects
-`deep_reviewer` for a deep review, that agent owns the assigned final review. Ordinary non-engineering report/plan reviews use
-`block_reviewer` for the bounded artifact, without an acceptance pair. Focused checks may run alongside either
-acceptor against the same candidate; wait for all selected checks and reconcile
-material findings with the sources before PASS. Same-scope repairs return to the
-same reviewer, while materially new scope gets a fresh assignment. Root
-self-check is not independent acceptance.
-
-These are operations inside `work`, not new graph nodes. Skill-only research may
-dispatch the required reviews without initializing a controller solely to record
-them. If an existing deep tracked/verified graph uses its verifier node, record
-its supported final receipt. Fast tracked work retains `agents=[]`, controller
-`verification="self"` and outcome `succeeded` after native reviews pass; keep
-their identities and receipts in the report, handoff or root task record. Never
-put acceptors in `research.json.agents` or change depth just to encode reviews.
-Nested skills reuse valid exact-scope acceptance evidence; an ordinary
-acknowledgement or status reply is not a new delivery cycle. Without this policy,
-the conditional routing below remains the fallback.
+Keep host reviews inside the current workflow. Fast tracked work records
+`agents=[]`, `verification="self"` and `succeeded` after applicable native
+checks. Keep independent verdicts and identities in the report or handoff,
+outside `research.json.agents`. A mismatch with an older verifier never
+changes the actual reviewer or counts as completion. Without host policy,
+follow [routing.md](references/routing.md).
 
 ## Choose the execution tier
 
@@ -109,7 +76,12 @@ the result meets the global complex-engineering/material-risk threshold, obtain
 whole-report acceptance using the role selected above. Route an ordinary report
 review to `block_reviewer`. Trivial answers can use a direct check. These
 native reviews can run within the current session.
-Keep no graph artifacts. Escalate to `tracked` before context loss or when a
+When Task Delivery needs evidence, give it the source URL or a project-local
+document and the finding it supports. A short answer needs no Research run ID.
+For completed tracked research, pass the run ID and the report SHA-256 from
+the completion receipt. Never invent a receipt for unfinished work.
+
+Keep no graph artifacts for skill-only answers. Escalate to `tracked` before context loss or when a
 durable report becomes part of the requested outcome.
 
 ## Start or resume tracked research
@@ -189,7 +161,10 @@ agents for genuinely independent branches. Use the planner only when
 decomposition itself is unstable, and the synthesizer only for material conflicts
 or evidence too large for the root to reconcile cleanly.
 
-Keep every internal agent leaf-only, read-only, bounded to one branch, and responsible for a compact evidence packet. Integrate each result once. Never create one agent per source.
+Give each agent one independent question, known context, sources, boundaries
+and success criteria. Use `fork_turns="none"` in Codex. Agents work read-only,
+report missing evidence, return compact findings and do not delegate. Integrate
+each result once. Never create one agent per source.
 
 ## Verify by route and host policy
 

@@ -122,6 +122,11 @@ Controller health and task health are distinct: protocol trouble gets bounded
 repair/degradation while preserving pending checks. It is never evidence that
 the implementation passed or that an unfinished controller completed.
 
+Tracked Task Delivery 3.11 requires a [finding backed by a source or a completed Research report](../skills/task-delivery/references/control-artifact.md#подтверждение-исследования)
+when external research is used. A URL is checked for format only. File receipts
+bind the file contents through completion. Existing runs keep the contract of
+their original graph. Quick tasks need no controller artifacts.
+
 ## Supporting capabilities
 
 | Capability | Role |

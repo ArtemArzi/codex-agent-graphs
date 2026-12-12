@@ -1945,6 +1945,73 @@ src/app.py
         with self.assertRaisesRegex(graph.GraphError, "research.*receipt"):
             graph.record(run, "work", "succeeded")
 
+    def test_reject_unstructured_or_unsupported_research_receipts(self) -> None:
+        run = self.initialize(profile="light")
+        self.plan()
+        self.write("src/app.py", "VALUE = 2\n")
+        receipt = {"kind": "source", "url": "https://docs.python.org/3/", "finding": "Checked the API."}
+        for bad in ("123456", None, {"a": 1}, True, 123456, ["source"],
+                    {**receipt, "finding": ""}, {**receipt, "finding": 123456},
+                    {**receipt, "finding": "123456"}, {**receipt, "run_id": "invented"},
+                    {**receipt, "kind": "research"}, {**receipt, "url": "https://example.invalid/bad"},
+                    {**receipt, "url": "javascript:alert(1)"}, {**receipt, "url": "https://user@site.org"},
+                    {**receipt, "url": "https://a.b:65536/"}, {**receipt, "url": "https://[malformed"},
+                    {**receipt, "url": "https://bad host.org"}, {**receipt, "url": "123456"}):
+            with self.subTest(receipt=bad):
+                self.write_work(run, self.work_payload(run, external={"status": "used", "receipt": bad}))
+                with self.assertRaises(graph.GraphError):
+                    graph.record(run, "work", "succeeded")
+        self.write_work(run, self.work_payload(run, external={"status": "used", "receipt": receipt}))
+        graph.record(run, "work", "succeeded")
+        self.assertEqual(graph.complete(run)["status"], "completed")
+        self.assertFalse((self.root / ".agent-graphs/research-runs").exists())
+
+    def test_research_file_stays_inside_project_and_bound_through_completion(self) -> None:
+        file = self.write("docs/source.md", "Provided technical documentation")
+        digest = graph.sha256_file(file)
+        evidence = {"kind": "source", "path": "docs/source.md", "sha256": digest,
+                    "finding": "Existing methods support this option."}
+        alias = file.parent / "alias"
+        alias.symlink_to(file)
+        for bad in ({"path": str(file)}, {"path": "docs/../docs/source.md"}, {"path": "docs/alias"},
+                    {"path": "missing"}, {"sha256": "0" * 64}, {"sha256": ["bad"]}):
+            with self.subTest(bad=bad), self.assertRaises(graph.GraphError):
+                graph.validate_research({"internal": ["code"], "external": {
+                    "status": "used", "receipt": {**evidence, **bad}}}, root=self.root)
+        alias.unlink()
+        run = self.initialize(profile="light")
+        self.plan()
+        self.write("src/app.py", "VALUE = 2\n")
+        self.write_work(run, self.work_payload(run, external={"status": "used", "receipt": evidence}))
+        graph.record(run, "work", "succeeded")
+        file.write_text("Changed")
+        with self.assertRaisesRegex(graph.GraphError, "research receipt"):
+            graph.complete(run)
+
+    def test_310_continuation_preserves_receipt_and_rejects_profile_tampering(self) -> None:
+        released = graph.SKILL_DIR / "assets/legacy-graph-v3.10.json"
+        with mock.patch.object(graph, "GRAPH_PATH", released):
+            run = self.initialize(profile="light")
+        state = graph.load_run_state(run)
+        self.assertEqual(state["graph_version"], "3.10.0")
+        self.assertTrue(graph.adaptive_delegation(state))
+        self.assertTrue(graph.uses_code_first_contract(state))
+        self.assertTrue(graph.requires_whole_review({**state, "profile": "complex"}))
+        original = (run / graph.STATE_NAME).read_bytes()
+        graph.atomic_json(run / graph.STATE_NAME, {**state, "profile": "critical"})
+        with self.assertRaisesRegex(graph.GraphError, "профиль review"):
+            graph.load_run_state(run)
+        graph.atomic_json(run / graph.STATE_NAME, {**state, "graph_sha256": "0" * 64})
+        with self.assertRaises(graph.GraphProvenanceError):
+            graph.load_run_state(run)
+        (run / graph.STATE_NAME).write_bytes(original)
+        self.plan()
+        self.write("src/app.py", "VALUE = 2\n")
+        legacy = {"status": "used", "receipt": "older-run-receipt"}
+        self.write_work(run, self.work_payload(run, external=legacy))
+        graph.record(run, "work", "succeeded")
+        self.assertEqual(graph.complete(run)["status"], "completed")
+
     def test_low_confidence_escalates_light_to_verifier(self) -> None:
         run = self.initialize(profile="light")
         self.plan()
@@ -2327,7 +2394,7 @@ src/app.py
         run = self.initialize(task_id="TD-CURRENT")
         state_path = run / graph.STATE_NAME
         state = self.read(state_path)
-        self.assertEqual(graph.REVIEW_CONTRACT_VERSION, state["graph_version"])
+        self.assertEqual(graph.RESEARCH_RECEIPT_VERSION, state["graph_version"])
         state["status"] = "completed"
         state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
         with self.assertRaisesRegex(graph.GraphError, "нельзя пометить retired"):
@@ -2579,7 +2646,7 @@ src/app.py
 
     def test_digest_vectors_and_previous_identity_are_retained(self) -> None:
         plan = self.write("docs/vector.md", "prefix\n<!-- task-delivery:plan:start -->\nAlpha\n<!-- task-delivery:plan:end -->\nsuffix\n")
-        for version in [item[0] for item in graph.LEGACY_ACTIVE_GRAPH_IDENTITIES] + [graph.REVIEW_CONTRACT_VERSION]:
+        for version in [item[0] for item in graph.LEGACY_ACTIVE_GRAPH_IDENTITIES] + [graph.RESEARCH_RECEIPT_VERSION]:
             vector = "Alpha\n" if version in graph.NORMALIZED_PLAN_DIGEST_VERSIONS else "\nAlpha\n"
             self.assertEqual(hashlib.sha256(vector.encode()).hexdigest(), graph.plan_digest(plan, graph_version=version))
         self.assertEqual(dict(graph.LEGACY_ACTIVE_GRAPH_IDENTITIES)["3.9.0"], graph.sha256_file(graph.SKILL_DIR / "assets/legacy-graph-v3.9.json"))
@@ -2592,7 +2659,9 @@ src/app.py
         self.assertEqual("completed", graph.complete(run)["status"])
 
     def test_every_supported_legacy_identity_loads_without_rewrite(self) -> None:
-        run = self.initialize()
+        # 3.10 binds the version into the run ID. Start with its released graph.
+        with mock.patch.object(graph, "GRAPH_PATH", graph.SKILL_DIR / "assets/legacy-graph-v3.10.json"):
+            run = self.initialize()
         original = self.read(run / graph.STATE_NAME)
         for version, digest in graph.LEGACY_ACTIVE_GRAPH_IDENTITIES:
             with self.subTest(version=version):

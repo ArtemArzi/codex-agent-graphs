@@ -36,14 +36,58 @@ class RoutingWorkflowContractTests(unittest.TestCase):
                 legacy = {**state, "graph_version": "3.9.2", "profile": "light"}
                 with self.assertRaisesRegex(task_graph.GraphError, "Verifier требует роль"):
                     task_graph.validate_verification(legacy, artifact, "succeeded")
-                current = {**state, "graph_version": task_graph.REVIEW_CONTRACT_VERSION, "profile": "light"}
-                task_graph.validate_verification(current, artifact, "succeeded")
-                current.pop("profile")
-                with self.assertRaisesRegex(task_graph.GraphError, "Verifier требует роль"):
-                    task_graph.validate_verification(current, artifact, "succeeded")
+                for version in ("3.10.0", "3.11.0"):
+                    with self.subTest(version=version):
+                        current = {**state, "graph_version": version, "profile": "light"}
+                        task_graph.validate_verification(current, artifact, "succeeded")
+                        current.pop("profile")
+                        with self.assertRaisesRegex(task_graph.GraphError, "Verifier требует роль"):
+                            task_graph.validate_verification(current, artifact, "succeeded")
                 artifact["reviewer_role"] = (
                     "task_plan_reviewer" if mode == "plan" else "task_result_reviewer")
                 task_graph.validate_verification(legacy, artifact, "succeeded")
+
+    def test_delivery_accepts_only_matching_completed_research(self):
+        spec = importlib.util.spec_from_file_location(
+            "delivery_research_test", ROOT / "skills/task-delivery/scripts/task_graph.py")
+        delivery = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(delivery)
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory).resolve()
+            run = Path(graph.initialize("Check the policy", str(workspace), "report.md")["data"]["run_dir"])
+            report = workspace / "report.md"
+            report.write_text("# Answer\n\n" + "An evidence-backed decision from the current documentation. " * 5
+                              + "[Source](https://example.com/primary-source)\n\n## Confidence and gaps\n\nNo known gaps.")
+            text = (ROOT / "skills/research/references/control-artifact.md").read_text()
+            work = run / "research.json"
+            work.write_text(re.search(r"```json\n(.*?)\n```", text, re.S).group(1))
+            graph.record_node(run, "work", str(work), "succeeded")
+            receipt = {"kind": "research", "run_id": run.name, "path": "report.md",
+                       "sha256": graph.sha256_file(report), "finding": "Checked the current policy."}
+
+            def validate(**changes):
+                delivery.validate_research({"internal": ["repository"], "external": {
+                    "status": "used", "receipt": {**receipt, **changes}}}, root=workspace)
+
+            with self.assertRaisesRegex(delivery.GraphError, "incomplete"):
+                validate()
+            graph.complete_run(run)
+            validate()
+            for delta in ({"run_id": "../unsafe"}, {"run_id": "f" * 16}, {"sha256": "0" * 64},
+                          {"path": "../report.md"}, {"path": "another.md"}):
+                with self.subTest(delta=delta), self.assertRaises(delivery.GraphError):
+                    validate(**delta)
+            state_path = run / "state.json"
+            state = json.loads(state_path.read_text())
+            for delta in ({"workspace": str(workspace.parent)}, {"nodes": {}},
+                          {"status": "running"}, {"run_id": "0000000000000000"}):
+                with self.subTest(delta=delta), self.assertRaises(delivery.GraphError):
+                    state_path.write_text(json.dumps({**state, **delta}))
+                    validate()
+            state_path.write_text(json.dumps(state))
+            report.write_text("substituted report")
+            with self.assertRaisesRegex(delivery.GraphError, "research receipt"):
+                validate()
 
     def test_research_documented_fast_examples_and_deep_route_validate(self):
         for reference in ("control-artifact.md", "source-policy.md"):

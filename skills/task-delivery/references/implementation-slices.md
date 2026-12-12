@@ -7,7 +7,7 @@
 одно итоговое `block_reviewer`; ordinary non-engineering reviews также auxiliary.
 Packet/receipt requirements существующего controller сохраняются: при их
 несовместимости с текущим выбором роли применяй Controller compatibility из SKILL.md,
-не переименовывай Sol verdict и не создавай фиктивный whole-plan PASS. `root-acceptance` подтверждает
+сохрани фактическую роль проверяющего и не создавай фиктивный whole-plan PASS. `root-acceptance` подтверждает
 slice provenance и не является independent acceptance. Focused checks могут
 идти рядом с acceptor над тем же кандидатом; их findings нужно завершить и
 сверить с исходниками до PASS. В skill-only/quick это операции внутри `work`,

@@ -14,62 +14,6 @@ description: >-
 
 Применяй унаследованную политику «Collaboration and useful questions». Из запроса и контекста определи область и ожидаемый режим: аудит либо разрешённое исправление. Уточняй только существенное неизвестное. Объясни пользу выбранной проблемы и способ проверки; передай уже принятые решения в Task Delivery без повторного опроса. Режим без вопросов сохраняет ограничения риска и полномочий этого skill.
 
-## Plain-language user updates
-
-Все промежуточные и итоговые сообщения пиши на языке пользователя простыми
-словами. Сначала скажи, какая проблема найдена или почему менять ничего не
-нужно, затем — что это значит для проекта, и в конце — что будет дальше. Не
-показывай журнал контроллера вместо объяснения.
-
-Обязательный порядок: результат → влияние → следующий шаг.
-
-Слова `controller`, `root`, `worker`, `candidate`, `receipt`, `digest`,
-`checkpoint`, `gate`, `verification` и `recovery` используй только когда точное
-служебное имя нужно пользователю для действия или проверки; при первом упоминании
-сразу объясни его обычными словами. Хеши, точные имена артефактов и
-состояние протокола выноси после понятного сообщения в необязательный блок
-`Технически:`. Обычный статус — один короткий абзац.
-
-## Наследуемая политика маршрутизации и приёмки
-
-Apply the global complex-engineering/material-risk threshold to EVERY review instruction below. Simple engineering gets one auxiliary `block_reviewer` result review; ordinary non-engineering reviews also use `block_reviewer` for the complete bounded artifact. Trivial chat/wording stays root-only. Only complex engineering or concrete material consequences require the whole-plan/whole-result acceptance pair. Length, a skill invocation, a profile label or a review request alone does not select an acceptance role. Stage/skill switches and routine same-outcome repairs reuse valid acceptance and the existing reviewer. Keep additional focused reviews bounded and justified; do not split risky work to evade acceptance.
-
-Controller compatibility: prefer skill-only/native review for ordinary and simple work. If an already active released controller requires an acceptance-role receipt below the global threshold and has no supported auxiliary-review completion route, degrade controller execution and preserve its state/pending obligations. Continue authorized work with the required `block_reviewer` verdict recorded in the existing handoff outside controller metadata. Never relabel that verdict as an acceptance role, alter graph identity/schema, clear pending obligations, or claim the controller is verified/complete. This protocol mismatch alone does not justify Astra; actual complex engineering/material risk still does.
-
-
-Имена моделей и степень рассуждения выбираются только унаследованной
-user-level routing policy; этот skill не переопределяет их. Для substantive
-full/audit результата root владеет решением, интеграцией и reconciliation с
-исходниками, а auxiliary explorer, implementation, synthesis и focused-review
-agents получают свежий bounded context и остаются leaf-only. Каждый новый
-субагент начинает с чистой историей; в native Codex явно задавай
-`fork_turns="none"`. Передай конкретную гипотезу или вопрос, наблюдаемый сбой,
-принятые ограничения, пути исходников, область и критерий результата. Агент
-читает эти источники и сообщает о пробелах, не предполагая доступ к истории
-родителя. Исправления своей области возвращай прежнему исполнителю; новая
-независимая работа получает новое задание со свежим контекстом.
-
-Только при глобальном пороге complex engineering / material risk нужны свежий
-`task_plan_reviewer` и другой проверяющий всего результата. Обычно это
-`improvement_verifier`. В графе `1.3.0` при `--review-scope material`
-эту приёмку также может выполнить выбранный по общей политике `deep_reviewer`.
-Простое инженерное изменение получает одно итоговое `block_reviewer`; обычные
-неинженерные ревью также выполняет `block_reviewer`. Сам substantive/no-op статус
-не создаёт обязательную пару приёмщиков. Focused checks могут идти рядом с acceptor над тем же
-кандидатом; дождись всех выбранных checks и сверь material findings с
-исходниками до PASS. Same-scope repair возвращается тому же reviewer,
-существенный новый scope получает fresh assignment. Root self-review не
-является independent acceptance.
-
-Это instruction-level dispatch внутри `work`, не новый graph node и не причина
-запускать второй controller. Если используется существующий tracked/verified
-graph, выбери его verified path и сохрани поддержанную final receipt без
-изменения graph identity или schema. Вложенный Task Delivery переиспользует
-действительное exact-scope acceptance evidence; новый review нужен только при
-изменении scope/candidate. Обычный status/acknowledgement не создаёт новый
-delivery cycle. Без унаследованной policy остаётся conditional verifier fallback
-ниже.
-
 ## Маршрут
 
 Оба режима используют controller route `work → complete` либо при сомнительном
@@ -93,6 +37,30 @@ Continuous Improvement по умолчанию остаётся `tracked`: от�
 bounded auxiliary agents могут вернуть самостоятельные discovery, preparation,
 implementation, synthesis или focused-review результаты; root сверяет их с
 исходниками. Не превращай эти действия в узлы графа.
+
+## Ответственность и проверка
+
+Основной агент проверяет сигнал и объединяет результаты. Применяй политику
+хоста для выбора ролей, моделей и глубины. Новому исполнителю в Codex укажи
+`fork_turns="none"`, передай гипотезу, факты, ограничения, пути, область и
+критерии. Дочерний агент не делегирует дальше. Дождись выбранных проверок
+и сопоставь замечания с исходниками. Исправления возвращай тому же проверяющему.
+Не повторяй приёмку того же результата при переходе к Task Delivery.
+
+При сложной инженерной задаче или существенном риске до выполнения нужен
+свежий `task_plan_reviewer`, затем независимый `improvement_verifier` либо
+выбранный по общей политике `deep_reviewer` для `--review-scope material`.
+Без общей политики используй условия проверки ниже. Сохраняй обязательства
+начатого запуска. При несовместимости ролей запиши фактический вывод отдельно,
+не меняй автора и не объявляй проверку графа успешной. Продолжай разрешённую
+работу. Самопроверка не заменяет требуемую независимую приёмку.
+
+## Plain-language user updates
+
+Пиши на языке пользователя. Обычный статус занимает один короткий абзац.
+Обязательный порядок: результат → влияние → следующий шаг.
+Не пересказывай журнал контроллера. Нужный термин объясни при первом упоминании.
+Для проверки сложного случая вынеси команды и идентификаторы в блок `Технически:`.
 
 ## Начни запуск
 
@@ -152,7 +120,7 @@ python3 scripts/continuous_improvement_graph.py record \
 root сам эскалировал риск. При активной policy эта роль нужна только по
 глобальному порогу complex engineering / material risk. Простое инженерное
 изменение и обычное неинженерное ревью направляй в `block_reviewer`; сам
-candidate/no-op или controller fast path не выбирает дорогую роль.
+результат no-op или быстрый путь не требуют приёмки всей задачи.
 Graph `1.3.0` принимает `block_reviewer` для `--review-scope bounded`
 при переходе в `verify`. Прежние runs сохраняют свои роли. Передай точные SHA-256
 `improvement.json`, candidate evidence и Task Delivery receipt при наличии.

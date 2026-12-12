@@ -17,6 +17,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
+from urllib.parse import urlsplit
 
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
@@ -60,8 +61,11 @@ ALLOWED_ROLES = {
     "research_verifier",
 }
 REVIEW_CONTRACT_VERSION = "3.10.0"
+RESEARCH_RECEIPT_VERSION = "3.11.0"
+REVIEW_CONTRACT_VERSIONS = {REVIEW_CONTRACT_VERSION, RESEARCH_RECEIPT_VERSION}
 WHOLE_REVIEW_PROFILES = {"complex", "critical"}
 LEGACY_ACTIVE_GRAPH_IDENTITIES = {
+    ("3.10.0", "bd7d17bb574bd9c3e375d5948e27ac59c4e5900b822c02277a41691cb842c172"),
     ("3.9.2", "ec0c66842a0779b87e9de3e53a6ef3c68a80f8f727ce0eccbb7a717007070a4c"),
     ("3.0.0", "b2a735ff751a88a21175ea7fcfd0f9d0960f53abe540373360180a5ca14fdf3a"),
     ("3.1.0", "a9d10724ff236fe787540d4f8c0e3dcb18f66e989e4d57bfc0a0683bff999d46"),
@@ -75,18 +79,18 @@ LEGACY_ACTIVE_GRAPH_IDENTITIES = {
     ("3.9.0", "b8d70db20b6ebc57ea1fcb1258bfce9a22eab02089c9c9c4f1d2b1e8b1b75112"),
     ("3.9.1", "a7bf37b8e79edaefa345dbf6401eb8d34dbdfdd2deaacc0d73d69e286af0b713"),
 }
-SLICE_CONTRACT_VERSIONS = {"3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.9.1", "3.9.2", REVIEW_CONTRACT_VERSION}
-STAGED_SLICE_CONTRACT_VERSIONS = {"3.4.0", "3.5.0", "3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.9.1", "3.9.2", REVIEW_CONTRACT_VERSION}
-NORMALIZED_PLAN_DIGEST_VERSIONS = {"3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.9.1", "3.9.2", REVIEW_CONTRACT_VERSION}
+SLICE_CONTRACT_VERSIONS = {"3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.9.1", "3.9.2", *REVIEW_CONTRACT_VERSIONS}
+STAGED_SLICE_CONTRACT_VERSIONS = {"3.4.0", "3.5.0", "3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.9.1", "3.9.2", *REVIEW_CONTRACT_VERSIONS}
+NORMALIZED_PLAN_DIGEST_VERSIONS = {"3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.9.1", "3.9.2", *REVIEW_CONTRACT_VERSIONS}
 
 
 def adaptive_delegation(state: dict[str, Any]) -> bool:
-    return state.get("graph_version") in {"3.9.0", "3.9.1", "3.9.2", REVIEW_CONTRACT_VERSION}
+    return state.get("graph_version") in {"3.9.0", "3.9.1", "3.9.2", *REVIEW_CONTRACT_VERSIONS}
 
 
 def uses_code_first_contract(state: dict[str, Any]) -> bool:
     # Pin behavior by release, not by whichever graph happens to be installed.
-    return state.get("graph_version") in {"3.8.0", "3.9.0", "3.9.1", "3.9.2", REVIEW_CONTRACT_VERSION}
+    return state.get("graph_version") in {"3.8.0", "3.9.0", "3.9.1", "3.9.2", *REVIEW_CONTRACT_VERSIONS}
 
 
 def slice_estimate(state: dict[str, Any]) -> int:
@@ -205,7 +209,7 @@ def graph_contract() -> dict[str, Any]:
         raise GraphError("Task Delivery graph должен содержать plan, implement и full.")
     if set(graph.get("profiles", {})) != PROFILES:
         raise GraphError("Task Delivery graph должен содержать четыре профиля риска.")
-    whole_reviews = int(graph["graph_version"] == REVIEW_CONTRACT_VERSION)
+    whole_reviews = int(graph["graph_version"] in REVIEW_CONTRACT_VERSIONS)
     if graph["profiles"] != {
         "light": {"plan_reviewers": 0, "result_reviewers": 0},
         "standard": {"plan_reviewers": 0, "result_reviewers": 0},
@@ -526,7 +530,7 @@ def validate_plan(path: Path, *, graph_version: str | None = None) -> tuple[str,
     contract = plan_contract_text(path, graph_version=graph_version)
     text_value = path.read_text(encoding="utf-8")
     version = graph_version or graph_contract()["graph_version"]
-    if version in {"3.9.1", "3.9.2", REVIEW_CONTRACT_VERSION}:
+    if version in {"3.9.1", "3.9.2", *REVIEW_CONTRACT_VERSIONS}:
         validate_scope_markers(text_value, contract)
     placeholders = [token for token in ("PENDING", "TODO", "{{") if token in contract]
     if placeholders:
@@ -647,7 +651,7 @@ def manifest(root: Path, plan: str) -> dict[str, dict[str, Any]]:
 
 
 def requires_whole_review(state: dict[str, Any]) -> bool:
-    return state.get("graph_version") == REVIEW_CONTRACT_VERSION and state.get("profile") in WHOLE_REVIEW_PROFILES
+    return state.get("graph_version") in REVIEW_CONTRACT_VERSIONS and state.get("profile") in WHOLE_REVIEW_PROFILES
 
 
 def profile_requires_verify(mode: str, profile: str, confidence: str = "high") -> bool:
@@ -2266,13 +2270,89 @@ def validate_documentation_impact(value: Any, *, current_contract: bool) -> dict
     return {"class": impact_class, "summary": summary}
 
 
-def validate_research(value: Any) -> None:
+def _check_research_url(url: Any) -> None:
+    if not isinstance(url, str) or re.search(r"[\s\x00-\x1f\x7f\\\\]", url):
+        raise GraphError("research receipt requires an HTTP(S) URL without whitespace.")
+    try:
+        parsed = urlsplit(url)
+        host = parsed.hostname or ""
+        port = parsed.port
+        labels = host.rstrip(".").encode("idna").decode("ascii").lower().split(".")
+    except (ValueError, UnicodeError) as exc:
+        raise GraphError("Invalid research receipt URL.") from exc
+    if (parsed.scheme not in {"http", "https"} or parsed.username is not None
+            or port == 0 or parsed.netloc.endswith(":") or len(labels) < 2 or labels[-1] == "invalid"
+            or any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in labels)):
+        raise GraphError("research receipt requires a source URL without embedded credentials.")
+
+
+def _check_completed_research(root: Path, receipt: dict[str, Any], report: Path) -> None:
+    run_id = receipt.get("run_id")
+    if not isinstance(run_id, str) or not re.fullmatch(r"[0-9a-f]{16}", run_id):
+        raise GraphError("Invalid Research run_id in research receipt.")
+    state_file = snapshots.safe_join_no_symlinks(root, f".agent-graphs/research-runs/{run_id}/state.json")
+    if not state_file.is_file():
+        raise GraphError("Missing Research state for research receipt.")
+    state = load_json(state_file)
+    if (state.get("graph_id") != "research" or state.get("schema_version") != 2
+            or state.get("run_id") != run_id or state.get("workspace") != str(root)
+            or state.get("output") != str(report) or state.get("status") != "completed"
+            or state.get("current") != "complete"):
+        raise GraphError("Research run is incomplete or does not match the research receipt.")
+    nodes = state.get("nodes")
+    terminal = nodes.get("complete") if isinstance(nodes, dict) else None
+    records = terminal.get("receipts") if isinstance(terminal, dict) else None
+    last = records[-1] if isinstance(records, list) and records else None
+    if (not isinstance(last, dict) or terminal.get("status") != "succeeded"
+            or last.get("outcome") != "succeeded" or last.get("artifact") != str(report)
+            or last.get("source_artifact") != str(report) or last.get("artifact_sha256") != receipt["sha256"]):
+        raise GraphError("Research completion does not match the research receipt.")
+
+
+def _check_research_receipt(receipt: Any, root: Path | None, *, admission: bool) -> None:
+    if not isinstance(receipt, dict):
+        raise GraphError("External research requires a structured receipt.")
+    finding = receipt.get("finding")
+    if not isinstance(finding, str) or not any(c.isalpha() for c in finding):
+        raise GraphError("research receipt requires a written finding.")
+    kind = receipt.get("kind")
+    if kind == "source" and set(receipt) == {"kind", "url", "finding"}:
+        _check_research_url(receipt["url"])
+        return
+    fields = {"kind", "path", "sha256", "finding"}
+    if kind == "research":
+        fields.add("run_id")
+    if kind not in ("research", "source") or set(receipt) != fields or root is None:
+        raise GraphError("Provide a source URL, a project file or a completed Research receipt.")
+    relative, digest = receipt["path"], receipt["sha256"]
+    if (not isinstance(relative, str) or not relative.strip() or "\x00" in relative
+            or not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest)):
+        raise GraphError("research receipt requires a project path and SHA-256.")
+    root = root.resolve()
+    try:
+        report = snapshots.safe_join_no_symlinks(root, relative)
+        if kind == "research" and admission:
+            _check_completed_research(root, receipt, report)
+        if not report.is_file() or sha256_file(report) != digest:
+            raise GraphError("File differs from the research receipt.")
+    except (snapshots.SnapshotError, OSError, UnicodeError) as exc:
+        raise GraphError("Unsafe or unreadable research receipt path.") from exc
+
+
+def validate_research(value: Any, *, root: Path | None = None,
+                      graph_version: str = RESEARCH_RECEIPT_VERSION, admission: bool = True) -> None:
     if not isinstance(value, dict):
         raise GraphError("research должен быть объектом.")
     strings(value.get("internal"), "research.internal", allow_empty=False)
     external = value.get("external")
-    if not isinstance(external, dict) or external.get("status") not in {"not-needed", "used"}:
+    if not isinstance(external, dict) or external.get("status") not in ("not-needed", "used"):
         raise GraphError("research.external требует status not-needed|used.")
+    if graph_version == RESEARCH_RECEIPT_VERSION:
+        if external["status"] == "used":
+            _check_research_receipt(external.get("receipt"), root, admission=admission)
+        elif not isinstance(external.get("reason"), str) or len(external["reason"].strip()) < 8:
+            raise GraphError("Отказ от внешнего research требует причину.")
+        return
     if external["status"] == "used" and len(str(external.get("receipt", "")).strip()) < 6:
         raise GraphError("Использованный внешний research требует receipt.")
     if external["status"] == "not-needed" and len(str(external.get("reason", "")).strip()) < 8:
@@ -2570,7 +2650,7 @@ def validate_work(state: dict[str, Any], artifact: dict[str, Any], outcome: str,
         raise GraphError("confidence должен быть high, medium или low.")
     capabilities = strings(artifact.get("capabilities"), "capabilities", allow_empty=False)
     current_contract = uses_code_first_contract(state)
-    new_review_contract = state.get("graph_version") == REVIEW_CONTRACT_VERSION
+    new_review_contract = state.get("graph_version") in REVIEW_CONTRACT_VERSIONS
     whole_review = requires_whole_review(state)
     staged_contract = state.get("graph_version") in STAGED_SLICE_CONTRACT_VERSIONS
     slice_contract = state.get("graph_version") in SLICE_CONTRACT_VERSIONS
@@ -2586,8 +2666,8 @@ def validate_work(state: dict[str, Any], artifact: dict[str, Any], outcome: str,
         max_agents=None if adaptive_delegation(state) else (8 if current_contract else 5),
         bounded_review_role=new_review_contract and not whole_review,
     )
-    validate_research(artifact.get("research"))
-    if state.get("graph_version") in {"3.3.0", "3.8.0", "3.9.0", "3.9.1", "3.9.2", REVIEW_CONTRACT_VERSION}:
+    validate_research(artifact.get("research"), root=root, graph_version=state["graph_version"])
+    if state.get("graph_version") in {"3.3.0", "3.8.0", "3.9.0", "3.9.1", "3.9.2", *REVIEW_CONTRACT_VERSIONS}:
         validate_mcp_capabilities(capabilities)
     plan_path = snapshots.safe_join_no_symlinks(root, state["plan_path"])
     digest, scope = validate_plan(
@@ -2770,7 +2850,7 @@ def validate_verification(state: dict[str, Any], artifact: dict[str, Any], outco
     repairs = strings(artifact.get("repair_list"), "repair_list")
     expected_role = "task_plan_reviewer" if state["mode"] == "plan" else "task_result_reviewer"
     roles = {expected_role}
-    new_review_contract = state.get("graph_version") == REVIEW_CONTRACT_VERSION
+    new_review_contract = state.get("graph_version") in REVIEW_CONTRACT_VERSIONS
     if requires_whole_review(state) and state["mode"] != "plan":
         roles.add("deep_reviewer")
     if new_review_contract and state.get("profile") in {"light", "standard"}:
@@ -2815,7 +2895,7 @@ def load_run_state(run_dir: Path) -> dict[str, Any]:
         raise GraphError("Run directory не совпадает с root/run_id из состояния.")
     if state.get("mode") not in MODES or state.get("profile") not in PROFILES:
         raise GraphError("Run содержит неизвестный mode/profile.")
-    if state["graph_version"] == REVIEW_CONTRACT_VERSION:
+    if state["graph_version"] in REVIEW_CONTRACT_VERSIONS:
         runs = state.get("task_state_snapshot", {}).get("runs", [])
         matching = next(((index, item) for index, item in enumerate(runs, 1) if item.get("run_id") == run_id), None)
         if matching is None:
@@ -3832,7 +3912,7 @@ def record(run_dir: Path, node: str, outcome: str) -> dict[str, Any]:
                     "source": str(artifact_path),
                     "sha256": digest,
                     "work_sha256": state["nodes"]["work"]["receipts"][-1]["sha256"],
-                    **({"reviewer_role": artifact["reviewer_role"]} if state.get("graph_version") == REVIEW_CONTRACT_VERSION else {}),
+                    **({"reviewer_role": artifact["reviewer_role"]} if state.get("graph_version") in REVIEW_CONTRACT_VERSIONS else {}),
                     "outcome": outcome,
                     "at": now(),
                 }
@@ -3947,6 +4027,8 @@ def verify_integrity(state: dict[str, Any]) -> dict[str, Any]:
         path = Path(work[key])
         if not path.is_file() or sha256_file(path) != work["sha256"]:
             raise GraphError("task.json изменился после record.")
+    if state["graph_version"] == RESEARCH_RECEIPT_VERSION:
+        validate_research(load_json(Path(work["path"])).get("research"), root=root, admission=False)
     plan = snapshots.safe_join_no_symlinks(root, state["plan_path"])
     digest, scope = validate_plan(plan, graph_version=state.get("graph_version"))
     validate_scope_authority(state, run_dir, digest, scope)
@@ -3966,7 +4048,7 @@ def verify_integrity(state: dict[str, Any]) -> dict[str, Any]:
             path = Path(receipt[key])
             if not path.is_file() or sha256_file(path) != receipt["sha256"]:
                 raise GraphError("verification.json изменился после record.")
-        if state.get("graph_version") == REVIEW_CONTRACT_VERSION:
+        if state.get("graph_version") in REVIEW_CONTRACT_VERSIONS:
             validate_verification(state, load_json(Path(receipt["path"])), "succeeded")
     baseline = snapshots.load_manifest(snapshots.safe_join_no_symlinks(root, state["baseline_manifest"]))
     changed = snapshots.changed_paths(baseline, manifest(root, state["plan_path"]))
@@ -4047,7 +4129,7 @@ def complete(run_dir: Path) -> dict[str, Any]:
             work = integrity["work"]
             plan_mode = load_json(Path(work["source"]))["plan"]["review"]["mode"]
             reviewer = {}
-            if state.get("graph_version") == REVIEW_CONTRACT_VERSION:
+            if state.get("graph_version") in REVIEW_CONTRACT_VERSIONS:
                 if state["mode"] == "plan" and state["verification_required"]:
                     verifier = load_json(Path(state["nodes"]["verify"]["receipts"][-1]["path"]))
                     if verifier.get("reviewer_role") == "task_plan_reviewer":
