@@ -47,6 +47,11 @@ activated by installation.
 
 ## Local methods and source materials
 
+Release 1.2.1 extends the local future-process guide with a handoff and
+workload comparison inspired by a discussion of sales and CRM with Ilya
+Krasinsky. The checks and example are local interpretations. No third-party
+source files, upstream versions or licenses changed.
+
 `business-work` and `business-hypothesis-check` are local authored instructions
 and code. Their notes identify studied Ilya Krasinsky talks and the user-provided
 Heroes Camp educational package. Proprietary originals, complete transcripts,

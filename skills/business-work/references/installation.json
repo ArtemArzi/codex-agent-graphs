@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "package_id": "business-automation",
-  "package_version": "1.2.0",
+  "package_version": "1.2.1",
   "baseline_package_version": "1.2",
   "canonical_repository": "https://github.com/ArtemArzi/codex-agent-graphs",
   "canonical_product_path": "products/business-automation",
@@ -44,6 +44,7 @@
     "business-work process/context/adoption guides",
     "portable optional source notes",
     "customer-research-prep: interview/survey preparation, optional project sources and pre-fieldwork handoff",
-    "Six NMT skills use focused entries, conditional full methods, scoped delivery and source-linked evidence. Upstream pins unchanged."
+    "Six NMT skills use focused entries, conditional full methods, scoped delivery and source-linked evidence. Upstream pins unchanged.",
+    "1.2.1: compare effort across roles, preserve required checks and evaluate links between existing tools before adding workflow steps."
   ]
 }
